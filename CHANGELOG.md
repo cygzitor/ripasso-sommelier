@@ -2,6 +2,20 @@
 
 Il numero è quello di `VERSIONE` in `docs/sw.js`. Ogni titolo rimanda al commit esatto di quella versione; la più recente è in alto. Le modifiche che non toccano l'app, come questo file, non cambiano versione.
 
+## v13 (2026-12-28)
+
+Produttori delle IGT e delle schede europee: cercati tutti i nomi, tolti quelli dubbi. Carte, id e progressi invariati.
+
+- **Tolti, IGT**: Panevino (Isola dei Nuraghi), Tenuta di Valgiano (Costa Toscana, che resta senza elenco), Dal Forno Romano (Verona).
+- **Spostati, IGT**: Fontodi con il Flaccianello da Toscana a Colli della Toscana Centrale; Giuseppe Quintarelli da Verona a Veneto; Galardi con Terra di Lavoro da Roccamonfina, che resta senza elenco, a Campania.
+- **Aggiunto, IGT**: Contini (Valle del Tirso).
+- **Tolti, Europa, perché escono con un'altra denominazione**: Château Potensac (è Médoc, non Haut-Médoc); François Chidaine (i suoi vini di Vouvray escono come Vin de France); Itsasmendi e Doniene Gorrondona (Bizkaiko, non Getariako Txakolina); Juvé & Camps (uscita dalla DO Cava nell'aprile 2026); Miloš (Pelješac, non Dingač).
+- **Tolti, Europa, per attività cessata o senza riscontri**: Bouchard Père et Fils (Bouzeron: vigne vendute nel 2018); Marius Perron (Château-Chalon: diventato Durand-Perron nel 1988); Domaine Overnoy-Crinquand (Château-Chalon); Ossian (Rueda: fonti in conflitto); Graf Hardegg (Weinviertel DAC).
+- **Corretti**: Franz Heinrich diventa Silvia Heinrich (Mittelburgenland). Annotati Château Climens (AOC Barsac), Domaine de l'Écu (in parte fuori denominazione), Ziereisen (Badischer Landwein).
+- **Limiti**: confronto con risultati di ricerca su guide, critici, rivenditori e siti di cantine, non con le etichette né con gli elenchi dei consorzi. Per i nomi più noti il riscontro è spesso solo la presenza in una guida della zona. 87 IGT su 111 restano senza elenco.
+
+Fonti principali: [Ara su Juvé & Camps](https://en.ara.cat/food/do-cava-loses-winery-of-two-and-half-million-bottles-juve-camps-moves-to-corpinnat_1_5695737.amp.html), [Burgundy Report su Bouzeron](https://www.burgundy-report.com/?p=41181), [Wine Spectator su Vouvray](https://www.winespectator.com/articles/loire-valley-labeling-dispute-52147), [Spanish Wine Lover su Itsasmendi](https://spanishwinelover.com/winerie/itsasmendi), [Jancis Robinson su Miloš](https://www.jancisrobinson.com/producers/milos), [Decanter su Climens](https://www.decanter.com/wine-reviews/france/bordeaux/chateau-climens-barsac-1er-cru-classe-bordeaux-2023-82644/), [Wine Scholar Guild](https://www.winescholarguild.com/producer-guide/germany/nahe), [Falstaff su Günter e Regina Triebaumer](https://www.falstaff.com/en/wines/guenter-regina-triebaumer-2024-ruster-ausbruch-dac-cuvee-1).
+
 ## v12 (2026-12-28)
 
 Commit [`c07729c`](https://github.com/cygzitor/ripasso-sommelier/tree/c07729c)
