@@ -31,7 +31,7 @@ test("il backup scarta dati estranei", () => {
 test("dati completi e id univoci", () => {
   assert.equal(new Set(carte.map(c => c.id)).size, carte.length);
   for (const c of carte) assert.ok(c.q && c.a, c.id);
-  assert.equal(schede.filter(s => s.deck === "docg").length, 78);
+  assert.equal(schede.filter(s => s.deck === "docg").length, 79);
 });
 test("il service worker salva tutti i file dell'app", () => {
   const sw = readFileSync("docs/sw.js", "utf8");

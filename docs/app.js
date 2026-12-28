@@ -154,7 +154,7 @@ const viste = {
       <h2>Backup</h2><p class="mute">I progressi stanno solo su questo telefono. Esportali ogni tanto, e sempre prima di cambiare telefono.</p>
       <div class="stack"><button id="esporta">Esporta i progressi</button><button id="importa">Importa un backup</button><input type="file" id="file" accept=".json,application/json" hidden></div>
       <h2>Uso offline</h2><p id="offline" class="mute">Verifica in corso…</p>
-      <h2>Contenuti</h2><p class="mute">${schede.length} schede e ${carte.length} carte. I disciplinari cambiano: per l'esame controlla il testo vigente sul sito del MASAF.</p>`;
+      <h2>Contenuti</h2><p class="mute">${schede.length} schede e ${carte.length} carte. Vitigni e affinamenti delle DOCG sono controllati sui disciplinari MASAF pubblicati a dicembre 2026. Le schede europee e le carte di approfondimento non hanno avuto lo stesso controllo: verificale sui tuoi testi.</p>`;
     document.getElementById("nuove").onchange = e => { state.settings.newPerDay = Math.min(200, Math.max(0, Math.round(+e.target.value) || 0)); e.target.value = state.settings.newPerDay; if (salva()) avvisa("Salvato"); };
     document.getElementById("esporta").onclick = esporta;
     const file = document.getElementById("file");

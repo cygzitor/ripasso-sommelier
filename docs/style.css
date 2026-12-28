@@ -34,3 +34,4 @@ dl{margin:0 0 20px}dt{color:var(--mute);font-size:.85rem;margin-top:14px}dd{marg
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}.week div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 2px}.week b{display:block;font-variant-numeric:tabular-nums}
 .stack{display:grid;gap:10px}
 .toast{position:fixed;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom) + 76px);max-width:36rem;margin:auto;background:var(--ink);color:var(--bg);padding:13px 16px;border-radius:10px}
+.study>.grades,.study>.primary{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 10px);box-shadow:0 0 0 10px var(--bg)}

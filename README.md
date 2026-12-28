@@ -22,6 +22,8 @@ Studia sempre dall'icona installata: su iPhone Safari e l'app installata tengono
 
 ## Modificare i contenuti
 
+Vitigni e affinamenti delle 79 DOCG sono stati confrontati con i [disciplinari MASAF](https://www.masaf.gov.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/4625) a dicembre 2026. Schede europee e carte di approfondimento non hanno avuto un controllo equivalente.
+
 I dati sono in `docs/data/`. Dopo ogni modifica aumenta `VERSIONE` in `docs/sw.js`, altrimenti i telefoni tengono la copia vecchia. Non cambiare gli id né l'ordine delle domande di approfondimento: collegano le carte ai progressi salvati.
 
 ## Sviluppo
