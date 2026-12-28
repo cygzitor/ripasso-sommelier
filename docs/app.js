@@ -8,6 +8,8 @@ import { load, save, normalize } from "./store.js";
 
 let state = load();
 let sessione = null; // { coda, libera, viste, ok, girata, totale }
+// Indirizzo pubblico: se cambia, va rigenerato anche icons/qr.png.
+const LINK = "https://cygzitor.github.io/ripasso-sommelier/";
 const app = document.getElementById("app");
 const nav = document.getElementById("nav");
 const perId = new Map(schede.map(s => [s.id, s]));
@@ -209,10 +211,14 @@ const viste = {
     app.innerHTML = `<h1>Impostazioni</h1><label for="nuove">Carte nuove al giorno</label><input id="nuove" type="number" inputmode="numeric" min="0" max="200" value="${state.settings.newPerDay}">
       <h2>Backup</h2><p class="mute">I progressi stanno solo su questo telefono. Esportali ogni tanto, e sempre prima di cambiare telefono.</p>
       <div class="stack"><button id="esporta">Esporta i progressi</button><button id="importa">Importa un backup</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+      <h2>Condividi l'app</h2><p class="mute">Chi apre il link parte da zero: i tuoi progressi e appunti non vengono condivisi.</p>
+      <button id="condividi" class="primary">Condividi</button>
+      <figure class="panel qr"><img src="icons/qr.png" alt="Codice QR con il link dell'app" width="240" height="240"><figcaption>Inquadra il codice con la fotocamera<br><a href="${LINK}">${LINK.slice(8, -1)}</a></figcaption></figure>
       <h2>Uso offline</h2><p id="offline" class="mute">Verifica in corso…</p>
       <h2>Contenuti</h2><p class="mute">${schede.length} schede e ${carte.length} carte. Vitigni e affinamenti delle DOCG, DOC e IGT vengono dai disciplinari MASAF consultati a dicembre 2026. Le schede DOC e IGT sono riassunti: per le quote complete e i singoli comuni vale il disciplinare. Vitigni, tipi e affinamenti europei sono confrontati con il registro UE delle denominazioni; la scheda Lavaux no. I testi di Approfondisci delle IGT riassumono i disciplinari, con qualche aggiunta di cultura generale. Zone, classificazioni storiche, suoli e gli altri testi di Approfondisci non hanno avuto lo stesso controllo: verificali sui tuoi testi. I produttori sono una scelta redazionale: quelli delle DOCG e delle DOC sono controllati (dicembre 2026) su guide, rivenditori e siti di cantine, con alcuni nomi DOC non confermati; gli altri non ancora; i Tre Bicchieri vengono dall'elenco 2027 pubblicato da vinodabere.it.</p>`;
     document.getElementById("nuove").onchange = e => { state.settings.newPerDay = Math.min(200, Math.max(0, Math.round(+e.target.value) || 0)); e.target.value = state.settings.newPerDay; if (salva()) avvisa("Salvato"); };
     document.getElementById("esporta").onclick = esporta;
+    document.getElementById("condividi").onclick = condividi;
     const file = document.getElementById("file");
     document.getElementById("importa").onclick = () => file.click();
     file.onchange = async () => {
@@ -256,6 +262,15 @@ function rispondi(g) {
 }
 function esci() { const da = sessione?.da ?? "#oggi"; sessione = null; location.hash = da; }
 function dataIt(g) { return new Date(g + "T12:00").toLocaleDateString("it", { weekday: "long", day: "numeric", month: "long" }); }
+
+async function condividi() {
+  if (navigator.share) {
+    try { await navigator.share({ title: "Ripasso Sommelier", text: "Carte per ripassare la teoria del vino, anche offline.", url: LINK }); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(LINK); avvisa("Link copiato"); }
+  catch { avvisa("Copia non riuscita: usa il link sotto il codice QR."); }
+}
 
 async function esporta() {
   const nome = `ripasso-sommelier-${dayKey()}.json`;

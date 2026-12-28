@@ -2,6 +2,14 @@
 
 Il numero è quello di `VERSIONE` in `docs/sw.js`. Ogni titolo rimanda al commit esatto di quella versione; la più recente è in alto. Le modifiche che non toccano l'app, come questo file, non cambiano versione.
 
+## v12 (2026-12-28)
+
+Aggiunta la condivisione dell'app. Carte, id e progressi invariati.
+
+- **Condividi**: in Impostazioni, un pulsante apre il menu di condivisione del telefono; dove non c'è, copia il link.
+- **Codice QR**: sotto il pulsante, visibile anche offline. Contiene solo l'indirizzo dell'app.
+- **Privacy**: progressi e appunti non vengono condivisi.
+
 ## v11 (2026-12-28)
 
 Commit [`52c881d`](https://github.com/cygzitor/ripasso-sommelier/tree/52c881d)

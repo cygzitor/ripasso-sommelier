@@ -77,6 +77,7 @@ dl{margin:0 0 20px}dt{color:var(--mute);font-size:.85rem;margin-top:14px}dd{marg
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center;align-items:end}
 .week b{display:block;font-variant-numeric:tabular-nums}.week i{display:block;background:var(--wine);border-radius:5px 5px 0 0;min-height:3px;margin:4px 0}
 .stack{display:grid;gap:10px}
+.qr{margin:14px 0 0;text-align:center}.qr img{max-width:100%;height:auto;border-radius:8px;image-rendering:pixelated}.qr figcaption{margin-top:12px;overflow-wrap:anywhere}.qr a{color:var(--wine)}
 #tutte{min-height:44px}
 .azione{display:flex;gap:8px;position:sticky;bottom:calc(env(safe-area-inset-bottom) + 50px);background:var(--bg);padding:12px 0 20px}.azione .primary{flex:1}
 .toast{position:fixed;z-index:3;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom) + 84px);max-width:36rem;margin:auto;background:var(--ink);color:var(--bg);padding:13px 16px;border-radius:12px}
