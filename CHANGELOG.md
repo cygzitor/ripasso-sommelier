@@ -2,6 +2,18 @@
 
 Il numero è quello di `VERSIONE` in `docs/sw.js`. Ogni titolo rimanda al commit esatto di quella versione; la più recente è in alto. Le modifiche che non toccano l'app, come questo file, non cambiano versione.
 
+## v10 (2026-12-28)
+
+Produttori delle DOC, primo gruppo: controllati i casi più dubbi. Carte, id e progressi invariati.
+
+- **Tolti**, perché quel vino esce con un'altra denominazione o non ci sono riscontri: Masi e Allegrini (Valpolicella Ripasso); Cataldi Madonna e Tiberio (Abruzzo: i loro Pecorino sono IGT); Fattoria Mancini (Bianchello del Metauro); La Stoppa (Gutturnio); Grotta del Sole (Penisola Sorrentina: attività finita nel 2014); Vigneti Massa (Monferrato); Giuseppe Mascarello (Nebbiolo d'Alba); Argiolas, Pala e Dolianova (Cagliari); Gulfi (Vittoria); Petra, Gualdo del Re e Tua Rita (Val di Cornia, che resta senza elenco).
+- **Aggiunti**: Tenuta del Priore – Col del Mondo (Abruzzo); Salvatore Martusciello e Iovine (Penisola Sorrentina); Antiche Vigne (Savuto); Castelvecchio (Carso); Cantina di Gradoli (Aleatico di Gradoli); Michele Calò e Cantina Coppola (Alezio); Zanchi (Amelia).
+- **Annotati** fuori DOC, del tutto o in parte: San Salvatore 1988, Odoardi, La Stoppa (Colli Piacentini), Monte delle Vigne, Andrea Occhipinti, Cantina di Quistello, Rosa del Golfo, d'Araprì, Donnafugata (Contessa Entellina), Feudo Principi di Butera (Riesi).
+- **Avvisi** nelle schede Carso, Valpolicella Ripasso e Alezio.
+- **Limiti**: controllo fatto su risultati di ricerca, non sulle etichette. "Senza riscontri" non prova che il vino non esista. Su Odoardi e sul Carso le fonti non concordano. Gli altri nomi DOC non sono ancora stati cercati uno per uno.
+
+Fonti principali: [Decanter sul Carso](https://www.decanter.com/wine/friuli-venezia-guilla/carso-kras-the-windswept-plateau-home-to-one-of-italys-most-unique-wine-regions/), [scheda Allegrini](https://allegrini.it/wp-content/uploads/2024/11/2021_Palazzo-della-torre_trade_ita.pdf), [The Drinks Business su Campofiorin](https://www.thedrinksbusiness.com/2023/10/why-masi-is-revamping-campofiorin/), [Gambero Rosso su Gragnano](https://www.gamberorosso.it/vino/alla-scoperta-di-gragnano-parlando-di-vino-e-non-di-pasta/), [scheda Donnafugata](https://www.donnafugata.it/wp-content/uploads/2026/06/Mille-e-una-notte-2021_EN.pdf), [Falstaff su San Salvatore 1988](https://www.falstaff.com/en/wineries/azienda-agricola-san-salvatore-1988), [Gazzetta del Gusto su Cataldi Madonna](https://www.gazzettadelgusto.it/vino/cataldi-madonna-cantina-che-ha-rilanciato-il-pecorino/).
+
 ## v9 (2026-12-28)
 
 Commit [`39f0822`](https://github.com/cygzitor/ripasso-sommelier/tree/39f0822)
