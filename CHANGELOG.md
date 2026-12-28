@@ -2,6 +2,21 @@
 
 Il numero è quello di `VERSIONE` in `docs/sw.js`. Ogni titolo rimanda al commit esatto di quella versione; la più recente è in alto. Le modifiche che non toccano l'app, come questo file, non cambiano versione.
 
+## v11 (2026-12-28)
+
+Produttori delle DOC, secondo gruppo: cercati tutti gli altri nomi. Carte, id e progressi invariati.
+
+- **Tolti**, perché non ci sono riscontri per quella DOC: Piaggia e Pratesi (Barco Reale di Carmignano), Fratelli Guerci (Sangue di Giuda), Chiarli (Emilia-Romagna).
+- **Aggiunti**: Capanna e Tenuta Fanti (Sant'Antimo); Castello di Corbara (Lago di Corbara); Ca' Rugate e Giannitessari (Lessini Durello); Cantina Fiorentino (Galatina); Ferghettina (Curtefranca); Tenuta La Chiusa (Elba); Villa Guelpa (Sizzano); Calatroni (Sangue di Giuda); Cavicchioli (Emilia-Romagna).
+- **Annotati** fuori DOC: Banfi e Casanova di Neri (Sant'Antimo), San Giusto a Rentennano (Vin Santo del Chianti Classico), Tabarrini (Spoleto), Capofaro (Malvasia delle Lipari).
+- **Annotati** in parte fuori DOC o con altra DOC: Alois Lageder, Feudo Maccari, Gulfi, Monsupello, Roccafiore, Colle Picchioni, Barberani, Decugnano dei Barbi, le tre cantine di Cori, Peppucci (Colli Martani, oggi Todi) e Di Prima (Sambuca, oggi Sicilia).
+- **Rinominato**: Falesco è ora Famiglia Cotarella (Falesco).
+- **Avvisi** nelle schede Sant'Antimo, Cori e Lago di Corbara.
+- **Non confermati**, ma lasciati: Montelvini (Asolo Montello), Ronco Calino (Curtefranca), Marcato (Monti Lessini), Decugnano dei Barbi (Lago di Corbara). Riscontri deboli o vecchi per Mosnel, Sapereta, Vigne al Colle, Carra di Casatico, Monsupello e Roccafiore.
+- **Limiti**: confronto con elenchi di premi 2020-2027, articoli e risultati di ricerca, non con le etichette. Per circa 200 nomi il riscontro è solo la vicinanza di cantina e denominazione nello stesso articolo. Produttori di IGT e schede europee non ancora controllati.
+
+Fonti principali: [vinodabere.it](https://vinodabere.it/), [Falstaff su Capanna](https://www.falstaff.com/en/wines/capanna-2022-santantimo-rosso-doc-1), [Tenuta Fanti](https://tenuta-fanti.squarespace.com/en/product-catalog/sassomagno-santantimo-rosso-doc), [Gambero Rosso su Castello di Corbara](https://www.gamberorossointernational.com/wines/wine-producer/castello-di-corbara), [Falstaff su Decugnano](https://www.falstaff.com/en/wines/decugnano-dei-barbi-2022-battito-rosso-umbria-igt), [Falstaff su Feudo Maccari](https://www.falstaff.com/en/wines/feudo-maccari-2022-saia-nero-davola-sicilia-doc-1), [Millésime Bio su Di Prima](https://millesime-bio.com/en/liste-des-produits-parcours/6723be0037615627ffd0af06), [Tannico su Roccafiore](https://www.tannico.it/en/products/umbria-grechetto-igt-fiordaliso-2024-roccafiore).
+
 ## v10 (2026-12-28)
 
 Commit [`a1f35a0`](https://github.com/cygzitor/ripasso-sommelier/tree/a1f35a0)
