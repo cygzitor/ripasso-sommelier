@@ -1,7 +1,7 @@
 import { carte, schede, DECKS, approfondimento } from "./data/cards.js";
 import { review, isDue, level, streak, dayKey, addDays } from "./srs.js";
 import { note } from "./data/note.js";
-import { produttori } from "./data/produttori.js";
+import { produttori, avvisi } from "./data/produttori.js";
 import { premi, GUIDA } from "./data/premi.js";
 import { tonoDi } from "./data/toni.js";
 import { load, save, normalize } from "./store.js";
@@ -210,7 +210,7 @@ const viste = {
       <h2>Backup</h2><p class="mute">I progressi stanno solo su questo telefono. Esportali ogni tanto, e sempre prima di cambiare telefono.</p>
       <div class="stack"><button id="esporta">Esporta i progressi</button><button id="importa">Importa un backup</button><input type="file" id="file" accept=".json,application/json" hidden></div>
       <h2>Uso offline</h2><p id="offline" class="mute">Verifica in corso…</p>
-      <h2>Contenuti</h2><p class="mute">${schede.length} schede e ${carte.length} carte. Vitigni e affinamenti delle DOCG, DOC e IGT vengono dai disciplinari MASAF consultati a dicembre 2026. Le schede DOC e IGT sono riassunti: per le quote complete e i singoli comuni vale il disciplinare. Vitigni, tipi e affinamenti europei sono confrontati con il registro UE delle denominazioni; la scheda Lavaux no. Zone, classificazioni storiche, suoli e testi di Approfondisci non hanno avuto lo stesso controllo: verificali sui tuoi testi. I produttori sono una scelta redazionale; i Tre Bicchieri vengono dall'elenco 2027 pubblicato da vinodabere.it.</p>`;
+      <h2>Contenuti</h2><p class="mute">${schede.length} schede e ${carte.length} carte. Vitigni e affinamenti delle DOCG, DOC e IGT vengono dai disciplinari MASAF consultati a dicembre 2026. Le schede DOC e IGT sono riassunti: per le quote complete e i singoli comuni vale il disciplinare. Vitigni, tipi e affinamenti europei sono confrontati con il registro UE delle denominazioni; la scheda Lavaux no. Zone, classificazioni storiche, suoli e testi di Approfondisci non hanno avuto lo stesso controllo: verificali sui tuoi testi. I produttori sono una scelta redazionale: quelli delle DOCG sono controllati (dicembre 2026) su guide, rivenditori e siti di cantine, gli altri non ancora; i Tre Bicchieri vengono dall'elenco 2027 pubblicato da vinodabere.it.</p>`;
     document.getElementById("nuove").onchange = e => { state.settings.newPerDay = Math.min(200, Math.max(0, Math.round(+e.target.value) || 0)); e.target.value = state.settings.newPerDay; if (salva()) avvisa("Salvato"); };
     document.getElementById("esporta").onclick = esporta;
     const file = document.getElementById("file");
@@ -231,7 +231,7 @@ const viste = {
 };
 
 // Produttori e premi: solo informazione nella scheda, mai domande di ripasso.
-const cantine = id => produttori[id] ? `<h2>Produttori di riferimento</h2><ul class="elenco">${produttori[id].map(p => `<li>${esc(p)}</li>`).join("")}</ul><p class="mute"><small>Una selezione di nomi noti, non una classifica. Non entra nel ripasso.</small></p>` : "";
+const cantine = id => produttori[id] ? `<h2>Produttori di riferimento</h2><ul class="elenco">${produttori[id].map(p => `<li>${esc(p)}</li>`).join("")}</ul>${avvisi[id] ? `<p>${esc(avvisi[id])}</p>` : ""}<p class="mute"><small>Una selezione di nomi noti, non una classifica. Non entra nel ripasso.</small></p>` : "";
 const premiati = id => premi[id] ? `<h2>Tre Bicchieri</h2><ul class="elenco premi">${premi[id].map(([vino, casa]) => `<li><b>${esc(vino)}</b><span class="mute">${esc(casa)}</span></li>`).join("")}</ul><p class="mute"><small>Premio del Gambero Rosso, guida ${GUIDA}. Non entra nel ripasso.</small></p>` : "";
 
 function focusHtml(c) {

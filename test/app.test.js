@@ -6,7 +6,7 @@ import { note, noteCarte } from "../docs/data/note.js";
 import { toni } from "../docs/data/toni.js";
 import { normalize } from "../docs/store.js";
 import { carte, schede, approfondimento } from "../docs/data/cards.js";
-import { produttori } from "../docs/data/produttori.js";
+import { produttori, avvisi } from "../docs/data/produttori.js";
 import { premi } from "../docs/data/premi.js";
 
 test("gli intervalli crescono quando la carta viene ricordata", () => {
@@ -58,8 +58,9 @@ test("i mazzi nuovi sono spenti per chi aggiorna e non toccano le altre scelte",
 });
 test("note, produttori e premi appartengono a schede esistenti e restano fuori dalle carte", () => {
   const ids = new Set(schede.map(s => s.id));
-  for (const id of [...Object.keys(note), ...Object.keys(produttori), ...Object.keys(premi)]) assert.ok(ids.has(id), id);
+  for (const id of [...Object.keys(note), ...Object.keys(produttori), ...Object.keys(avvisi), ...Object.keys(premi)]) assert.ok(ids.has(id), id);
   for (const s of schede.filter(s => s.deck === "doc")) assert.equal(note[s.id]?.length, 2, s.id);
+  for (const id of ids) if (id.startsWith("docg-")) assert.ok(produttori[id], `${id} senza produttori`);
   for (const p of Object.values(produttori)) assert.ok(p.length && p.every(Boolean));
   for (const p of Object.values(premi).flat()) assert.ok(p.length === 2 && p.every(Boolean), p);
   assert.equal(carte.length, 1971);

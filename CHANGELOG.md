@@ -2,6 +2,18 @@
 
 Il numero è quello di `VERSIONE` in `docs/sw.js`. Ogni titolo rimanda al commit esatto di quella versione; la più recente è in alto. Le modifiche che non toccano l'app, come questo file, non cambiano versione.
 
+## v8 (2026-12-28)
+
+Controllati i produttori delle 79 DOCG. Carte, id e progressi invariati.
+
+- **Tolti**, perché per quel vino risultano fuori dalla DOCG o senza riscontri: Pieropan, Gini, Ca' Rugate, Suavia e Fattori (Soave Superiore); Damiano Ciolli (Cesanese del Piglio: è a Olevano Romano); Tua Rita (Suvereto); Petra e Gualdo del Re (Val di Cornia Rosso); Zenato e Le Fraghe (Bardolino Superiore); Loredan Gasparini e Serafini & Vidotto (Montello Rosso); Umberto Cesari (Pignoletto); Felline (Primitivo Dolce Naturale); Cantine del Notaio e D'Angelo (Vulture Superiore); Principe Pallavicini (Cannellino); Masciarelli (Colline Teramane e Casauria); Guardiani Farchione (Casauria); Cantina Tollo (Tullum); Contratto (Canelli).
+- **Aggiunti**: Agostino Vicentini, Dal Cero – Tenuta Corte Giacobbe e Monte Tondo; Zeni 1870 e Lenotti; Lodi Corazza; Vigneti Radica; Podere Castorani; Bera; Dario Coos; Bulichella (Val di Cornia Rosso); Conte Spagnoletti Zeuli (Castel del Monte Rosso Riserva). Nuovi elenchi per Terre Alfieri e Lison.
+- **Annotati** fuori DOCG nelle annate recenti: Luigi Tecce, Elena Fucci, Petra (Suvereto).
+- **Avvisi** nelle schede Cirò Classico, Casauria e Soave Superiore.
+- **Limiti**: controllo fatto su risultati di ricerca, non sulle etichette o sugli elenchi dei consorzi. "Senza riscontri" non prova che il vino non esista. Per La Biancara (Recioto di Gambellara) trovate solo annate vecchie. Produttori DOC, IGT ed europei non ancora controllati.
+
+Fonti principali: [Decanter sul Soave](https://www.decanter.com/magazine/soave-identity-crisis-249499/), [Falstaff](https://www.falstaff.com/en/wineries/fattori), [superiore.de](https://www.superiore.de/en/wine/basilicata/elena-fucci/titolo-aglianico-del-vulture-classico-doc-2023-bio.html), [Jancis Robinson su Ciolli](https://www.jancisrobinson.com/producers/damiano-ciolli), [Gambero Rosso sul Cirò Classico](https://www.gamberorosso.it/notizie/vino/docg-ciro-classico/) e [sulla Casauria](https://www.gamberorosso.it/notizie/vino/casauria-in-abruzzo-una-nuova-docg/), elenco dei Tre Bicchieri 2027.
+
 ## v7 (2026-12-28)
 
 Commit [`8d11fb1`](https://github.com/cygzitor/ripasso-sommelier/tree/8d11fb1)
