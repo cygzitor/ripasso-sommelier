@@ -4,6 +4,8 @@ Il numero è quello di `VERSIONE` in `docs/sw.js`. Ogni titolo rimanda al commit
 
 ## v9 (2026-12-28)
 
+Commit [`39f0822`](https://github.com/cygzitor/ripasso-sommelier/tree/39f0822)
+
 Aggiunti i testi di Approfondisci che mancavano. Carte, id e progressi invariati.
 
 - **Approfondisci**: due testi (territorio; vitigni e vino) per tutte le 111 IGT, le uniche schede senza. Ora nessuna carta ha un Approfondisci vuoto, e un test lo controlla.
