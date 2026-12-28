@@ -6,6 +6,8 @@ import { note, noteCarte } from "../docs/data/note.js";
 import { toni } from "../docs/data/toni.js";
 import { normalize } from "../docs/store.js";
 import { carte, schede, approfondimento } from "../docs/data/cards.js";
+import { produttori } from "../docs/data/produttori.js";
+import { premi } from "../docs/data/premi.js";
 
 test("gli intervalli crescono quando la carta viene ricordata", () => {
   let s, day = "2026-01-01"; const iv = [];
@@ -53,6 +55,14 @@ test("i colori si riferiscono a schede esistenti", () => {
 test("i mazzi nuovi sono spenti per chi aggiorna e non toccano le altre scelte", () => {
   const { decks } = normalize({ v: 1, cards: {}, settings: { decks: { docg: true, europa: false, teoria: true } } }).settings;
   assert.deepEqual(decks, { docg: true, doc: false, igt: false, europa: false, teoria: true });
+});
+test("note, produttori e premi appartengono a schede esistenti e restano fuori dalle carte", () => {
+  const ids = new Set(schede.map(s => s.id));
+  for (const id of [...Object.keys(note), ...Object.keys(produttori), ...Object.keys(premi)]) assert.ok(ids.has(id), id);
+  for (const s of schede.filter(s => s.deck === "doc")) assert.equal(note[s.id]?.length, 2, s.id);
+  for (const p of Object.values(produttori)) assert.ok(p.length && p.every(Boolean));
+  for (const p of Object.values(premi).flat()) assert.ok(p.length === 2 && p.every(Boolean), p);
+  assert.equal(carte.length, 1971);
 });
 test("DOC e IGT hanno regioni e colori validi", () => {
   const regioni = new Set(schede.filter(s => s.deck === "docg").flatMap(s => s.gruppo.split(" / ")).concat("Liguria", "Molise", "Trentino-Alto Adige", "Valle d'Aosta"));

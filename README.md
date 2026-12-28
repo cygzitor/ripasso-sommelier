@@ -22,7 +22,7 @@ Studia sempre dall'icona installata: su iPhone Safari e l'app installata tengono
 
 ## Modificare i contenuti
 
-Vitigni e affinamenti delle 79 DOCG, 332 DOC e 111 IGT vengono dai [disciplinari MASAF](https://www.masaf.gov.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/4625), consultati a dicembre 2026. DOC e IGT sono riassunte e, al primo avvio, spente nel ripasso quotidiano: si accendono in Oggi. Schede europee e carte di approfondimento non hanno avuto un controllo equivalente.
+Vitigni e affinamenti delle 79 DOCG, 332 DOC e 111 IGT vengono dai [disciplinari MASAF](https://www.masaf.gov.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/4625), consultati a dicembre 2026. DOC e IGT sono riassunte e, al primo avvio, spente nel ripasso quotidiano: si accendono in Oggi. Le schede mostrano anche, fuori dal ripasso, una scelta redazionale di produttori e i Tre Bicchieri 2027 del Gambero Rosso, presi dall'elenco pubblicato da [vinodabere.it](https://vinodabere.it/elenco-completo-dei-tre-bicchieri-2027-di-tutta-italia-del-gambero-rosso/). Schede europee e carte di approfondimento non hanno avuto un controllo equivalente.
 
 I dati sono in `docs/data/`. Dopo ogni modifica aumenta `VERSIONE` in `docs/sw.js`, altrimenti i telefoni tengono la copia vecchia. Non cambiare gli id né l'ordine delle domande di approfondimento: collegano le carte ai progressi salvati.
 

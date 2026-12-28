@@ -1,6 +1,8 @@
 import { carte, schede, DECKS, approfondimento } from "./data/cards.js";
 import { review, isDue, level, streak, dayKey, addDays } from "./srs.js";
 import { note } from "./data/note.js";
+import { produttori } from "./data/produttori.js";
+import { premi, GUIDA } from "./data/premi.js";
 import { tonoDi } from "./data/toni.js";
 import { load, save, normalize } from "./store.js";
 
@@ -40,7 +42,7 @@ const calice = livello => `<svg class="calice" viewBox="0 0 120 200" aria-hidden
   <path class="linea" d="M27 12C18 60 24 98 60 100C96 98 102 60 93 12ZM60 100V184M34 188Q60 180 86 188"/></svg>`;
 
 const TEMI = { "": "Tutte le domande", zona: "Zona", vitigni: "Vitigni", tipi: "Versioni e tipo di vino", affinamento: "Affinamento", extra: "Domande extra" };
-const STATI = { "": "Qualsiasi stato", scadute: "Da ripassare oggi", nuove: "Mai studiate", corso: "In apprendimento", solide: "Consolidate", deboli: "Dimenticate spesso" };
+const STATI = { "": "Qualsiasi stato", scadute: "Da ripassare oggi", nuove: "Mai studiate", corso: "In apprendimento", solide: "Consolidate", deboli: "Dimenticate spesso", premiati: "Con Tre Bicchieri" };
 const BREVI = { "Friuli-Venezia Giulia": "FVG", "Trentino-Alto Adige": "TAA" };
 const breve = g => g.length > 1 ? g.map(x => BREVI[x] ?? x).join("/") : g[0];
 const voci = [
@@ -50,7 +52,7 @@ const voci = [
 const temaDi = c => { const k = c.id.split(":")[1]; return k in TEMI ? k : "extra"; };
 function haStato(c, stato) {
   const s = state.cards[c.id];
-  return { "": true, scadute: isDue(s, dayKey()), nuove: !s, corso: level(s) === 1, solide: level(s) === 2, deboli: (s?.lapses ?? 0) >= 2 }[stato];
+  return { "": true, scadute: isDue(s, dayKey()), nuove: !s, corso: level(s) === 1, solide: level(s) === 2, deboli: (s?.lapses ?? 0) >= 2, premiati: !!premi[c.scheda] }[stato];
 }
 const carteFiltrate = v => v.carte.filter(c => (!filtro.tema || temaDi(c) === filtro.tema) && haStato(c, filtro.stato));
 
@@ -160,7 +162,7 @@ const viste = {
       visibili = voci.filter(v => (!filtro.deck || v.deck === filtro.deck) && (!filtro.gruppo || v.gruppi.includes(filtro.gruppo)) && v.testo.includes(t) && carteFiltrate(v).length);
       el("trovate").textContent = conta(visibili.length, "risultato", "risultati");
       el("lista").innerHTML = visibili.map(v => `<div class="voce"><input type="checkbox" id="s-${v.id}" value="${v.id}" aria-label="Seleziona ${esc(v.nome)}" ${scelte.has(v.id) ? "checked" : ""}>${v.scheda
-        ? `<span class="toni goccia" aria-hidden="true">${[...tonoDi(v.id)].map(x => `<i class="t-${x}"></i>`).join("")}</span><a class="row" href="#scheda/${v.id}"><span>${esc(v.nome)}</span><span>${esc(breve(v.gruppi))}</span></a>`
+        ? `<span class="toni goccia" aria-hidden="true">${[...tonoDi(v.id)].map(x => `<i class="t-${x}"></i>`).join("")}</span><a class="row" href="#scheda/${v.id}"><span>${esc(v.nome)}${premi[v.id] ? `<small class="tre">Tre Bicchieri</small>` : ""}</span><span>${esc(breve(v.gruppi))}</span></a>`
         : `<label class="row" for="s-${v.id}"><span>${esc(v.nome)}</span></label>`}</div>`).join("")
         || `<p class="mute">Nessun risultato. Prova a togliere un filtro.</p>`;
       barraAzione();
@@ -180,7 +182,7 @@ const viste = {
     const cs = carte.filter(c => c.scheda === id);
     const voci = [[s.deck === "europa" ? "Paese" : "Regione", s.gruppo], ["Zona", s.zona], ["Vitigni", s.vitigni], ["Tipologie", s.tipologie], ["Affinamento minimo", s.affinamento], ...s.extra].filter(v => v[1]);
     app.innerHTML = `<p><a class="btn" style="display:inline-block;text-decoration:none" href="#schede">Tutte le schede</a></p><section class="panel etichetta">${fascia(id)}<h1>${esc(s.nome)}</h1>
-      <dl>${voci.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></section>${note[id] ? `<h2>Da sapere</h2>${note[id].map(t => `<p>${esc(t)}</p>`).join("")}` : ""}${barra(cs)}
+      <dl>${voci.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></section>${note[id] ? `<h2>Da sapere</h2>${note[id].map(t => `<p>${esc(t)}</p>`).join("")}` : ""}${premiati(id)}${cantine(id)}${barra(cs)}
       <button class="primary" id="libera">Ripassa questa scheda</button>
       <h2><label for="nota">I miei appunti</label></h2><textarea id="nota" rows="5" placeholder="Produttori, annate, assaggi, correzioni">${esc(state.notes[id] ?? "")}</textarea>`;
     document.getElementById("libera").onclick = () => inizia(mescola(cs), true);
@@ -208,7 +210,7 @@ const viste = {
       <h2>Backup</h2><p class="mute">I progressi stanno solo su questo telefono. Esportali ogni tanto, e sempre prima di cambiare telefono.</p>
       <div class="stack"><button id="esporta">Esporta i progressi</button><button id="importa">Importa un backup</button><input type="file" id="file" accept=".json,application/json" hidden></div>
       <h2>Uso offline</h2><p id="offline" class="mute">Verifica in corso…</p>
-      <h2>Contenuti</h2><p class="mute">${schede.length} schede e ${carte.length} carte. Vitigni e affinamenti delle DOCG, DOC e IGT vengono dai disciplinari MASAF consultati a dicembre 2026. Le schede DOC e IGT sono riassunti: per le quote complete e i singoli comuni vale il disciplinare. Le schede europee, le domande extra e i testi di Approfondisci non hanno avuto lo stesso controllo: verificale sui tuoi testi.</p>`;
+      <h2>Contenuti</h2><p class="mute">${schede.length} schede e ${carte.length} carte. Vitigni e affinamenti delle DOCG, DOC e IGT vengono dai disciplinari MASAF consultati a dicembre 2026. Le schede DOC e IGT sono riassunti: per le quote complete e i singoli comuni vale il disciplinare. Le schede europee, le domande extra e i testi di Approfondisci non hanno avuto lo stesso controllo: verificale sui tuoi testi. I produttori sono una scelta redazionale; i Tre Bicchieri vengono dall'elenco 2027 pubblicato da vinodabere.it.</p>`;
     document.getElementById("nuove").onchange = e => { state.settings.newPerDay = Math.min(200, Math.max(0, Math.round(+e.target.value) || 0)); e.target.value = state.settings.newPerDay; if (salva()) avvisa("Salvato"); };
     document.getElementById("esporta").onclick = esporta;
     const file = document.getElementById("file");
@@ -227,6 +229,10 @@ const viste = {
       : "Non ancora pronta. Apri l'app da un indirizzo https con la connessione attiva, poi ricaricala.";
   },
 };
+
+// Produttori e premi: solo informazione nella scheda, mai domande di ripasso.
+const cantine = id => produttori[id] ? `<h2>Produttori di riferimento</h2><ul class="elenco">${produttori[id].map(p => `<li>${esc(p)}</li>`).join("")}</ul><p class="mute"><small>Una selezione di nomi noti, non una classifica. Non entra nel ripasso.</small></p>` : "";
+const premiati = id => premi[id] ? `<h2>Tre Bicchieri</h2><ul class="elenco premi">${premi[id].map(([vino, casa]) => `<li><b>${esc(vino)}</b><span class="mute">${esc(casa)}</span></li>`).join("")}</ul><p class="mute"><small>Premio del Gambero Rosso, guida ${GUIDA}. Non entra nel ripasso.</small></p>` : "";
 
 function focusHtml(c) {
   const { testi, termini, altro } = approfondimento(c), mia = state.notes[c.scheda];
