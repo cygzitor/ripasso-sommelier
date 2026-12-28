@@ -1,6 +1,6 @@
 // Aumenta VERSIONE a ogni modifica dei file: il telefono scarica così la nuova copia.
-const VERSIONE = "ripasso-v1";
-const FILE = ["./", "index.html", "style.css", "app.js", "srs.js", "store.js", "data/cards.js", "data/docg.js", "data/europa.js", "data/teoria.js", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
+const VERSIONE = "ripasso-v2";
+const FILE = ["./", "index.html", "style.css", "app.js", "srs.js", "store.js", "data/cards.js", "data/docg.js", "data/europa.js", "data/teoria.js", "data/note.js", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", e => e.waitUntil(
   caches.open(VERSIONE).then(c => c.addAll(FILE.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(

@@ -2,8 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { review, streak, addDays, isDue } from "../docs/srs.js";
+import { note, noteCarte } from "../docs/data/note.js";
 import { normalize } from "../docs/store.js";
-import { carte, schede } from "../docs/data/cards.js";
+import { carte, schede, approfondimento } from "../docs/data/cards.js";
 
 test("gli intervalli crescono quando la carta viene ricordata", () => {
   let s, day = "2026-01-01"; const iv = [];
@@ -32,6 +33,14 @@ test("dati completi e id univoci", () => {
   assert.equal(new Set(carte.map(c => c.id)).size, carte.length);
   for (const c of carte) assert.ok(c.q && c.a, c.id);
   assert.equal(schede.filter(s => s.deck === "docg").length, 79);
+});
+test("ogni carta ha un approfondimento", () => {
+  for (const c of carte) { const f = approfondimento(c); assert.ok(f.testi.length || f.termini.length, c.id); assert.ok(f.testi.every(Boolean), c.id); }
+});
+test("le note si riferiscono a carte esistenti", () => {
+  const ids = new Set(carte.map(c => c.id)), s = new Set(schede.map(x => x.id));
+  for (const id in noteCarte) assert.ok(ids.has(id), id);
+  for (const id in note) assert.ok(s.has(id), id);
 });
 test("il service worker salva tutti i file dell'app", () => {
   const sw = readFileSync("docs/sw.js", "utf8");

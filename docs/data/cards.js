@@ -1,6 +1,7 @@
 import { docg } from "./docg.js";
 import { europa } from "./europa.js";
 import { teoria } from "./teoria.js";
+import { note, noteCarte, glossario } from "./note.js";
 
 export const DECKS = { docg: "DOCG italiane", europa: "Denominazioni europee", teoria: "Classificazioni e norme" };
 export const schede = [
@@ -10,13 +11,15 @@ export const schede = [
 
 // Gli id delle carte sono la chiave dei progressi salvati: non vanno cambiati.
 function carteDi(s) {
-  const c = (k, tema, q, a) => ({ id: `${s.id}:${k}`, scheda: s.id, deck: s.deck, gruppo: s.gruppo, titolo: s.nome, tema, q, a });
+  const c = (k, tema, q, a, aiuto = "") => ({ id: `${s.id}:${k}`, scheda: s.id, deck: s.deck, gruppo: s.gruppo, titolo: s.nome, tema, q, a, aiuto });
   const out = [
     s.deck === "docg"
       ? c("zona", "Zona", "In quale regione e zona si produce?", `${s.gruppo}\n${s.zona}`)
       : c("zona", "Zona", "In quale Paese e zona si produce?", `${s.gruppo}\n${s.zona}`),
     c("vitigni", "Vitigni", "Quali vitigni?", s.vitigni),
-    c("tipi", "Tipologie", "Quali tipologie o quale stile?", s.tipologie),
+    s.deck === "docg"
+      ? c("tipi", "Versioni", "Quali vini si possono produrre con questo nome?", s.tipologie, "Pensa a colore, dolcezza, bollicine e menzioni come Riserva o Superiore.")
+      : c("tipi", "Tipo di vino", "Che tipo di vino è?", s.tipologie, "Pensa a colore, dolcezza e metodo: tranquillo, spumante, fortificato."),
   ];
   if (s.affinamento) out.push(c("affinamento", "Affinamento", "Qual è l'affinamento minimo?", s.affinamento));
   s.extra.forEach(([q, a], i) => out.push({ ...c("x" + i, "Approfondimento", q, a), titolo: null }));
@@ -27,3 +30,16 @@ export const carte = [
   ...schede.flatMap(carteDi),
   ...teoria.map(t => ({ id: t.id, scheda: null, deck: "teoria", gruppo: "Teoria", titolo: null, tema: "Teoria", q: t.q, a: t.a })),
 ];
+
+/** Testo del pulsante "Approfondisci": spiegazione, termini tecnici, resto della scheda. */
+export function approfondimento(carta) {
+  const s = schede.find(x => x.id === carta.scheda), tipo = carta.id.split(":")[1];
+  if (!s) return { testi: [noteCarte[carta.id]].filter(Boolean), termini: [], altro: [] };
+  const [zona, vino] = note[s.id];
+  const testi = { zona: [zona], vitigni: [vino], tipi: [], affinamento: [vino] }[tipo] ?? [noteCarte[carta.id] ?? `${zona} ${vino}`];
+  const termini = tipo === "tipi" || tipo === "affinamento" ? glossario.filter(([re]) => re.test(carta.a)).map(([, n, d]) => [n, d]) : [];
+  if (tipo === "tipi" && !termini.length) testi.push(vino);
+  const altro = [["zona", "Zona", `${s.gruppo}: ${s.zona}`], ["vitigni", "Vitigni", s.vitigni], ["tipi", "Versioni", s.tipologie], ["affinamento", "Affinamento minimo", s.affinamento]]
+    .filter(([k, , v]) => v && k !== tipo).map(([, n, v]) => [n, v]);
+  return { testi, termini, altro };
+}

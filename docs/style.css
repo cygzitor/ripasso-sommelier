@@ -35,3 +35,5 @@ dl{margin:0 0 20px}dt{color:var(--mute);font-size:.85rem;margin-top:14px}dd{marg
 .stack{display:grid;gap:10px}
 .toast{position:fixed;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom) + 76px);max-width:36rem;margin:auto;background:var(--ink);color:var(--bg);padding:13px 16px;border-radius:10px}
 .study>.grades,.study>.primary{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 10px);box-shadow:0 0 0 10px var(--bg)}
+#focus{align-self:flex-start;scroll-margin-top:12px}#dettagli p{margin:0 0 12px}#dettagli h2{margin:18px 0 0}#dettagli dl{margin:0}
+.study>.grades{background:var(--bg)}

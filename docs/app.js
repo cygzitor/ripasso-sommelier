@@ -1,5 +1,6 @@
-import { carte, schede, DECKS } from "./data/cards.js";
+import { carte, schede, DECKS, approfondimento } from "./data/cards.js";
 import { review, isDue, level, streak, dayKey, addDays } from "./srs.js";
+import { note } from "./data/note.js";
 import { load, save, normalize } from "./store.js";
 
 let state = load();
@@ -85,12 +86,19 @@ const viste = {
     app.innerHTML = `<div class="study"><div class="top"><span class="mute">${s.coda.length === 1 ? "Ultima carta" : `${s.coda.length} carte rimaste`}</span><button id="esci">Interrompi</button></div>
       <section class="panel flash"><span class="mute">${esc(c.tema)}</span>
       ${c.titolo ? `<h1>${esc(c.titolo)}</h1><p class="q">${esc(c.q)}</p>` : `<h1 style="font-size:1.4rem">${esc(c.q)}</h1>`}
-      ${s.girata ? `<div class="answer" tabindex="-1">${esc(c.a)}</div>` : ""}</section>
+      ${c.aiuto && !s.girata ? `<p class="mute">${esc(c.aiuto)}</p>` : ""}
+      ${s.girata ? `<div class="answer" tabindex="-1">${esc(c.a)}</div>
+        <button id="focus" aria-expanded="${!!s.focus}" aria-controls="dettagli">${s.focus ? "Chiudi" : "Approfondisci"}</button>
+        ${s.focus ? `<div id="dettagli">${focusHtml(c)}</div>` : ""}` : ""}</section>
       ${s.girata ? `<div class="grades">${[["no", "Non la so"], ["difficile", "Difficile"], ["bene", "Bene"], ["facile", "Facile"]].map(([g, t]) => `<button data-g="${g}">${t}<small>${quando(g)}</small></button>`).join("")}</div>` : `<button class="primary" id="gira">Mostra la risposta</button>`}</div>`;
     document.getElementById("esci").onclick = esci;
     const gira = document.getElementById("gira");
     if (gira) { gira.onclick = () => { s.girata = true; viste.studio(); }; gira.focus({ preventScroll: true }); }
-    else app.querySelector(".answer").focus({ preventScroll: true });
+    else {
+      const f = document.getElementById("focus");
+      f.onclick = () => { s.focus = !s.focus; viste.studio(); document.getElementById("focus").focus({ preventScroll: true }); if (s.focus) document.getElementById("focus").scrollIntoView({ block: "start" }); };
+      app.querySelector(".answer").focus({ preventScroll: true });
+    }
     app.querySelectorAll("[data-g]").forEach(b => b.onclick = () => rispondi(b.dataset.g));
   },
 
@@ -126,7 +134,7 @@ const viste = {
     const cs = carte.filter(c => c.scheda === id);
     const voci = [[s.deck === "docg" ? "Regione" : "Paese", s.gruppo], ["Zona", s.zona], ["Vitigni", s.vitigni], ["Tipologie", s.tipologie], ["Affinamento minimo", s.affinamento], ...s.extra].filter(v => v[1]);
     app.innerHTML = `<p><a class="btn" style="display:inline-block;text-decoration:none" href="#schede">Tutte le schede</a></p><h1>${esc(s.nome)}</h1>
-      <dl>${voci.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${barra(cs)}
+      <dl>${voci.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl><h2>Da sapere</h2>${note[id].map(t => `<p>${esc(t)}</p>`).join("")}${barra(cs)}
       <button class="primary" id="libera">Ripassa questa scheda</button>
       <h2><label for="nota">I miei appunti</label></h2><textarea id="nota" rows="5" placeholder="Produttori, annate, assaggi, correzioni">${esc(state.notes[id] ?? "")}</textarea>`;
     document.getElementById("libera").onclick = () => inizia(mescola(cs), true);
@@ -154,7 +162,7 @@ const viste = {
       <h2>Backup</h2><p class="mute">I progressi stanno solo su questo telefono. Esportali ogni tanto, e sempre prima di cambiare telefono.</p>
       <div class="stack"><button id="esporta">Esporta i progressi</button><button id="importa">Importa un backup</button><input type="file" id="file" accept=".json,application/json" hidden></div>
       <h2>Uso offline</h2><p id="offline" class="mute">Verifica in corso…</p>
-      <h2>Contenuti</h2><p class="mute">${schede.length} schede e ${carte.length} carte. Vitigni e affinamenti delle DOCG sono controllati sui disciplinari MASAF pubblicati a dicembre 2026. Le schede europee e le carte di approfondimento non hanno avuto lo stesso controllo: verificale sui tuoi testi.</p>`;
+      <h2>Contenuti</h2><p class="mute">${schede.length} schede e ${carte.length} carte. Vitigni e affinamenti delle DOCG sono controllati sui disciplinari MASAF pubblicati a dicembre 2026. Le schede europee, le domande extra e i testi di Approfondisci non hanno avuto lo stesso controllo: verificale sui tuoi testi.</p>`;
     document.getElementById("nuove").onchange = e => { state.settings.newPerDay = Math.min(200, Math.max(0, Math.round(+e.target.value) || 0)); e.target.value = state.settings.newPerDay; if (salva()) avvisa("Salvato"); };
     document.getElementById("esporta").onclick = esporta;
     const file = document.getElementById("file");
@@ -174,6 +182,14 @@ const viste = {
   },
 };
 
+function focusHtml(c) {
+  const { testi, termini, altro } = approfondimento(c), mia = state.notes[c.scheda];
+  const elenco = v => `<dl>${v.map(([k, x]) => `<dt>${esc(k)}</dt><dd>${esc(x)}</dd>`).join("")}</dl>`;
+  return testi.map(t => `<p>${esc(t)}</p>`).join("") + (termini.length ? `<h2>I termini</h2>${elenco(termini)}` : "")
+    + (altro.length ? `<h2>${c.titolo ? "Il resto della scheda" : esc(perId.get(c.scheda).nome)}</h2>${elenco(altro)}` : "")
+    + (mia ? `<h2>I miei appunti</h2><p style="white-space:pre-line">${esc(mia)}</p>` : "");
+}
+
 function rispondi(g) {
   const s = sessione, c = s.coda.shift(), oggi = dayKey(), prev = state.cards[c.id];
   // Il ripasso libero di una carta non in scadenza non ne allunga l'intervallo.
@@ -183,7 +199,7 @@ function rispondi(g) {
   s.sbagliate ??= new Set();
   if (g === "no") { s.sbagliate.add(c.id); s.coda.splice(Math.min(5, s.coda.length), 0, c); }
   else if (!s.sbagliate.has(c.id)) s.ok++;
-  s.girata = false;
+  s.girata = false; s.focus = false;
   salva(); viste.studio(); scrollTo(0, 0);
 }
 function esci() { sessione = null; location.hash = "oggi"; }
