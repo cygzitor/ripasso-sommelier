@@ -4,6 +4,8 @@ Il numero è quello di `VERSIONE` in `docs/sw.js`. Ogni titolo rimanda al commit
 
 ## v11 (2026-12-28)
 
+Commit [`52c881d`](https://github.com/cygzitor/ripasso-sommelier/tree/52c881d)
+
 Produttori delle DOC, secondo gruppo: cercati tutti gli altri nomi. Carte, id e progressi invariati.
 
 - **Tolti**, perché non ci sono riscontri per quella DOC: Piaggia e Pratesi (Barco Reale di Carmignano), Fratelli Guerci (Sangue di Giuda), Chiarli (Emilia-Romagna).
