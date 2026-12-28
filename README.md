@@ -3,7 +3,7 @@
 Flashcard offline per ripassare le DOCG italiane e le denominazioni europee. È una web app installabile (PWA) senza dipendenze: tutto sta in `docs/`.
 
 - **Oggi**: carte in scadenza più una quota di carte nuove. L'intervallo cresce quando ricordi e riparte quando dimentichi.
-- **Schede**: consultazione, ricerca, appunti personali e ripasso libero per regione, Paese o vitigno.
+- **Schede**: consultazione, filtri (argomento, regione o Paese, tipo di domanda, stato), selezione con spunta e ripasso delle sole carte scelte; appunti personali.
 - **Progressi**: carte consolidate, carico dei prossimi giorni, carte dimenticate spesso.
 - **Impostazioni**: carte nuove al giorno, backup dei progressi.
 

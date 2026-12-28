@@ -8,7 +8,8 @@ let sessione = null; // { coda, libera, viste, ok, girata, totale }
 const app = document.getElementById("app");
 const nav = document.getElementById("nav");
 const perId = new Map(schede.map(s => [s.id, s]));
-const filtro = { testo: "", deck: "docg", gruppo: "" };
+const filtro = { testo: "", deck: "docg", gruppo: "", tema: "", stato: "" };
+const scelte = new Set(); // voci selezionate in Schede: restano anche cambiando i filtri
 
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const piega = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -31,6 +32,19 @@ function mescola(a) {
   return a;
 }
 
+const TEMI = { "": "Tutte le domande", zona: "Zona", vitigni: "Vitigni", tipi: "Versioni e tipo di vino", affinamento: "Affinamento", extra: "Domande extra" };
+const STATI = { "": "Qualsiasi stato", scadute: "Da ripassare oggi", nuove: "Mai studiate", corso: "In apprendimento", solide: "Consolidate", deboli: "Dimenticate spesso" };
+const voci = [
+  ...schede.map(s => ({ id: s.id, scheda: true, deck: s.deck, nome: s.nome, gruppi: s.gruppo.split(" / "), testo: piega(`${s.nome} ${s.gruppo} ${s.zona} ${s.vitigni}`), carte: carte.filter(c => c.scheda === s.id) })),
+  ...carte.filter(c => !c.scheda).map(c => ({ id: c.id, scheda: false, deck: c.deck, nome: c.q, gruppi: [], testo: piega(`${c.q} ${c.a}`), carte: [c] })),
+];
+const temaDi = c => { const k = c.id.split(":")[1]; return k in TEMI ? k : "extra"; };
+function haStato(c, stato) {
+  const s = state.cards[c.id];
+  return { "": true, scadute: isDue(s, dayKey()), nuove: !s, corso: level(s) === 1, solide: level(s) === 2, deboli: (s?.lapses ?? 0) >= 2 }[stato];
+}
+const carteFiltrate = v => v.carte.filter(c => (!filtro.tema || temaDi(c) === filtro.tema) && haStato(c, filtro.stato));
+
 const attive = () => carte.filter(c => state.settings.decks[c.deck]);
 function programma() {
   const oggi = dayKey(), tutte = attive();
@@ -48,7 +62,7 @@ function barra(cs) {
 
 function inizia(coda, libera = false) {
   if (!coda.length) return;
-  sessione = { coda, libera, viste: 0, ok: 0, girata: false, totale: coda.length };
+  sessione = { coda, libera, da: libera ? location.hash : "#oggi", viste: 0, ok: 0, girata: false, totale: coda.length };
   location.hash = "studio";
 }
 
@@ -74,7 +88,7 @@ const viste = {
     if (!sessione) { location.replace("#oggi"); return; }
     const s = sessione, c = s.coda[0];
     if (!c) {
-      app.innerHTML = `<h1>Sessione conclusa</h1><section class="panel"><p>${conta(s.totale, "carta completata", "carte completate")}, ${s.ok} ricordate al primo colpo.</p><button class="primary" id="fine">Torna a oggi</button></section>`;
+      app.innerHTML = `<h1>Sessione conclusa</h1><section class="panel"><p>${conta(s.totale, "carta completata", "carte completate")}, ${s.ok} ricordate al primo colpo.</p><button class="primary" id="fine">${s.libera ? "Torna indietro" : "Torna a oggi"}</button></section>`;
       document.getElementById("fine").onclick = esci; return;
     }
     const oggi = dayKey(), st = state.cards[c.id], fissa = s.libera && st && !isDue(st, oggi);
@@ -103,29 +117,51 @@ const viste = {
   },
 
   schede() {
-    app.innerHTML = `<h1>Schede</h1><div class="filters">
+    const opz = (v, scelto) => Object.entries(v).map(([k, n]) => `<option value="${esc(k)}" ${k === scelto ? "selected" : ""}>${esc(n)}</option>`).join("");
+    app.innerHTML = `<h1>Schede</h1><p class="mute">Filtra, spunta quello che vuoi e ripassa solo quello.</p><div class="filters">
       <input type="search" id="cerca" placeholder="Nome, zona o vitigno" aria-label="Cerca per nome, zona o vitigno" value="${esc(filtro.testo)}">
-      <select id="deck" aria-label="Argomento"><option value="docg">DOCG italiane</option><option value="europa">Denominazioni europee</option></select>
-      <select id="gruppo" aria-label="Regione o Paese"></select></div><div id="lista"></div>`;
-    const deck = document.getElementById("deck"), gruppo = document.getElementById("gruppo");
+      <select id="deck" aria-label="Argomento">${opz({ "": "Tutti gli argomenti", ...DECKS }, filtro.deck)}</select>
+      <select id="gruppo" aria-label="Regione o Paese"></select>
+      <select id="tema" aria-label="Tipo di domanda">${opz(TEMI, filtro.tema)}</select>
+      <select id="stato" aria-label="Stato di apprendimento">${opz(STATI, filtro.stato)}</select></div>
+      <div class="top"><span id="trovate" class="mute" role="status"></span><button id="tutte"></button></div>
+      <div id="lista"></div><div class="azione"><button class="primary" id="libera"></button><button id="azzera">Azzera</button></div>`;
+    const el = id => document.getElementById(id);
+    let visibili = [], coda = [];
     const gruppi = () => {
-      const g = [...new Set(schede.filter(s => s.deck === filtro.deck).flatMap(s => s.gruppo.split(" / ")))];
-      gruppo.innerHTML = `<option value="">${filtro.deck === "docg" ? "Tutte le regioni" : "Tutti i Paesi"}</option>` + g.map(x => `<option>${x}</option>`).join("");
-      gruppo.value = filtro.gruppo;
+      const g = [...new Set(voci.filter(v => !filtro.deck || v.deck === filtro.deck).flatMap(v => v.gruppi))];
+      el("gruppo").innerHTML = opz({ "": filtro.deck === "docg" ? "Tutte le regioni" : filtro.deck === "europa" ? "Tutti i Paesi" : "Tutte le regioni e i Paesi", ...Object.fromEntries(g.map(x => [x, x])) }, filtro.gruppo);
+      el("gruppo").hidden = filtro.deck === "teoria";
+    };
+    const barraAzione = () => {
+      const base = scelte.size ? voci.filter(v => scelte.has(v.id)) : visibili;
+      coda = base.flatMap(carteFiltrate);
+      el("libera").disabled = !coda.length;
+      el("libera").textContent = !coda.length ? "Nessuna carta con questi filtri"
+        : scelte.size ? `Ripassa ${conta(coda.length, "carta", "carte")} da ${conta(scelte.size, "scelta", "scelte")}` : `Ripassa tutte: ${conta(coda.length, "carta", "carte")}`;
+      el("azzera").hidden = !scelte.size;
+      const piene = visibili.length > 0 && visibili.every(v => scelte.has(v.id));
+      el("tutte").textContent = piene ? "Deseleziona tutte" : "Seleziona tutte";
+      el("tutte").hidden = !visibili.length;
+      el("tutte").onclick = () => { visibili.forEach(v => piene ? scelte.delete(v.id) : scelte.add(v.id)); lista(); };
     };
     const lista = () => {
       const t = piega(filtro.testo.trim());
-      const r = schede.filter(s => s.deck === filtro.deck && (!filtro.gruppo || s.gruppo.split(" / ").includes(filtro.gruppo)) && piega(`${s.nome} ${s.gruppo} ${s.zona} ${s.vitigni}`).includes(t));
-      const ids = new Set(r.map(s => s.id)), cs = carte.filter(c => ids.has(c.scheda));
-      document.getElementById("lista").innerHTML = r.length
-        ? `<button id="libera" style="width:100%">Ripassa queste ${conta(cs.length, "carta", "carte")}</button>${r.map(s => `<a class="row" href="#scheda/${s.id}"><span>${esc(s.nome)}</span><span>${esc(s.gruppo === "Veneto / Friuli-Venezia Giulia" ? "Veneto/FVG" : s.gruppo)}</span></a>`).join("")}`
-        : `<p class="mute">Nessuna scheda corrisponde. Prova con un vitigno o cambia argomento.</p>`;
-      document.getElementById("libera")?.addEventListener("click", () => inizia(mescola(cs), true));
+      visibili = voci.filter(v => (!filtro.deck || v.deck === filtro.deck) && (!filtro.gruppo || v.gruppi.includes(filtro.gruppo)) && v.testo.includes(t) && carteFiltrate(v).length);
+      el("trovate").textContent = conta(visibili.length, "risultato", "risultati");
+      el("lista").innerHTML = visibili.map(v => `<div class="voce"><input type="checkbox" id="s-${v.id}" value="${v.id}" aria-label="Seleziona ${esc(v.nome)}" ${scelte.has(v.id) ? "checked" : ""}>${v.scheda
+        ? `<a class="row" href="#scheda/${v.id}"><span>${esc(v.nome)}</span><span>${esc(v.gruppi.length > 1 ? "Veneto/FVG" : v.gruppi[0])}</span></a>`
+        : `<label class="row" for="s-${v.id}"><span>${esc(v.nome)}</span></label>`}</div>`).join("")
+        || `<p class="mute">Nessun risultato. Prova a togliere un filtro.</p>`;
+      barraAzione();
     };
-    deck.value = filtro.deck; gruppi(); lista();
-    deck.onchange = () => { filtro.deck = deck.value; filtro.gruppo = ""; gruppi(); lista(); };
-    gruppo.onchange = () => { filtro.gruppo = gruppo.value; lista(); };
-    document.getElementById("cerca").oninput = e => { filtro.testo = e.target.value; lista(); };
+    gruppi(); lista();
+    el("cerca").oninput = e => { filtro.testo = e.target.value; lista(); };
+    el("deck").onchange = e => { filtro.deck = e.target.value; filtro.gruppo = ""; gruppi(); lista(); };
+    for (const k of ["gruppo", "tema", "stato"]) el(k).onchange = e => { filtro[k] = e.target.value; lista(); };
+    el("lista").onchange = e => { if (e.target.checked) scelte.add(e.target.value); else scelte.delete(e.target.value); barraAzione(); };
+    el("azzera").onclick = () => { scelte.clear(); lista(); };
+    el("libera").onclick = () => inizia(mescola(coda), true);
   },
 
   scheda(id) {
@@ -202,7 +238,7 @@ function rispondi(g) {
   s.girata = false; s.focus = false;
   salva(); viste.studio(); scrollTo(0, 0);
 }
-function esci() { sessione = null; location.hash = "oggi"; }
+function esci() { const da = sessione?.da ?? "#oggi"; sessione = null; location.hash = da; }
 function dataIt(g) { return new Date(g + "T12:00").toLocaleDateString("it", { weekday: "long", day: "numeric", month: "long" }); }
 
 async function esporta() {
