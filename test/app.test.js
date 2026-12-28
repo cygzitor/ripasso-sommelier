@@ -1,0 +1,40 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { review, streak, addDays, isDue } from "../docs/srs.js";
+import { normalize } from "../docs/store.js";
+import { carte, schede } from "../docs/data/cards.js";
+
+test("gli intervalli crescono quando la carta viene ricordata", () => {
+  let s, day = "2026-01-01"; const iv = [];
+  for (let i = 0; i < 6; i++) { s = review(s, "bene", day); iv.push(s.interval); day = s.due; }
+  assert.deepEqual(iv, [1, 4, 10, 25, 63, 158]);
+});
+test("una carta dimenticata torna oggi e riparte", () => {
+  let s = review(review(undefined, "bene", "2026-01-01"), "bene", "2026-01-02");
+  s = review(s, "no", "2026-01-06");
+  assert.equal(s.lapses, 1); assert.ok(isDue(s, "2026-01-06"));
+  assert.equal(review(s, "bene", "2026-01-06").interval, 1);
+});
+test("date a cavallo di anno e ora legale", () => {
+  assert.equal(addDays("2026-12-31", 1), "2027-01-01");
+  assert.equal(addDays("2026-03-28", 2), "2026-03-30");
+});
+test("la serie vale anche se oggi non si è ancora studiato", () => {
+  assert.equal(streak({ "2026-01-01": {}, "2026-01-02": {} }, "2026-01-03"), 2);
+  assert.equal(streak({ "2026-01-01": {} }, "2026-01-03"), 0);
+});
+test("il backup scarta dati estranei", () => {
+  assert.throws(() => normalize({ a: 1 }));
+  assert.deepEqual(normalize({ v: 1, cards: { x: { due: "<b>" } } }).cards, {});
+});
+test("dati completi e id univoci", () => {
+  assert.equal(new Set(carte.map(c => c.id)).size, carte.length);
+  for (const c of carte) assert.ok(c.q && c.a, c.id);
+  assert.equal(schede.filter(s => s.deck === "docg").length, 78);
+});
+test("il service worker salva tutti i file dell'app", () => {
+  const sw = readFileSync("docs/sw.js", "utf8");
+  for (const f of readdirSync("docs", { recursive: true }))
+    if (/\.(js|css|html|png|webmanifest)$/.test(f) && f !== "sw.js") assert.ok(sw.includes(`"${f}"`), f);
+});

@@ -1,1 +1,29 @@
-# ripasso-sommelier
+# Ripasso Sommelier
+
+Flashcard offline per ripassare le DOCG italiane e le denominazioni europee. È una web app installabile (PWA) senza dipendenze: tutto sta in `docs/`.
+
+- **Oggi**: carte in scadenza più una quota di carte nuove. L'intervallo cresce quando ricordi e riparte quando dimentichi.
+- **Schede**: consultazione, ricerca, appunti personali e ripasso libero per regione, Paese o vitigno.
+- **Progressi**: carte consolidate, carico dei prossimi giorni, carte dimenticate spesso.
+- **Impostazioni**: carte nuove al giorno, backup dei progressi.
+
+I progressi restano sul telefono (`localStorage`), senza account né server.
+
+## Pubblicare e installare
+
+Serve un indirizzo https solo per la prima apertura. Con GitHub Pages: Settings → Pages → Deploy from a branch → `main`, cartella `/docs`. Per un repository privato Pages richiede un piano a pagamento; in alternativa qualunque hosting statico può servire la cartella `docs/`.
+
+Poi, sul telefono:
+
+- iPhone: apri l'indirizzo in Safari, Condividi → Aggiungi alla schermata Home.
+- Android: apri in Chrome, menu → Installa app.
+
+Studia sempre dall'icona installata: su iPhone Safari e l'app installata tengono dati separati.
+
+## Modificare i contenuti
+
+I dati sono in `docs/data/`. Dopo ogni modifica aumenta `VERSIONE` in `docs/sw.js`, altrimenti i telefoni tengono la copia vecchia. Non cambiare gli id né l'ordine delle domande di approfondimento: collegano le carte ai progressi salvati.
+
+## Sviluppo
+
+`npm start` avvia l'app su http://localhost:8080, `npm test` esegue i test (Node 22).

@@ -1,0 +1,1 @@
+{"name":"ripasso-sommelier","private":true,"type":"module","scripts":{"start":"python3 -m http.server 8080 -d docs","test":"node --test"}}
