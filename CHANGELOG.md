@@ -2,6 +2,18 @@
 
 Il numero è quello di `VERSIONE` in `docs/sw.js`. Ogni titolo rimanda al commit esatto di quella versione; la più recente è in alto. Le modifiche che non toccano l'app, come questo file, non cambiano versione.
 
+## v9 (2026-12-28)
+
+Aggiunti i testi di Approfondisci che mancavano. Carte, id e progressi invariati.
+
+- **Approfondisci**: due testi (territorio; vitigni e vino) per tutte le 111 IGT, le uniche schede senza. Ora nessuna carta ha un Approfondisci vuoto, e un test lo controlla.
+- **IGT a uve libere**: non hanno la carta "Quali vitigni?", quindi la carta sulla zona mostra entrambi i testi.
+- **Vitigni non ammessi in etichetta**: segnalati nei testi, per esempio Cannonau e Vermentino nelle IGT sarde di zona.
+- **Colori corretti** in 9 schede IGT, che indicavano un rosato non previsto: Anagni, Benaco Bresciano, Costa Etrusco Romana, Montecastelli, Montenetto di Brescia, Ronchi di Brescia, Sebino, Valcamonica e Castelfranco Emilia (solo bianco).
+- **Limiti**: i testi riassumono i disciplinari; vini celebri, confronti con le DOC vicine e alcuni vitigni tipici sono cultura generale, non verificata uno per uno.
+
+Fonte: [disciplinari IGT del MASAF](https://www.masaf.gov.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/4625).
+
 ## v8 (2026-12-28)
 
 Commit [`0fbd1e3`](https://github.com/cygzitor/ripasso-sommelier/tree/0fbd1e3)

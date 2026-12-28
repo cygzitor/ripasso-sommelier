@@ -1,7 +1,9 @@
 // Testi del pulsante "Approfondisci". id scheda: [territorio, vitigni e vino]
 import { noteDoc } from "./note-doc.js";
+import { noteIgt } from "./note-igt.js";
 export const note = {
 ...noteDoc,
+...noteIgt,
 "docg-alta-langa":["Colline alte dell'Alta Langa, con vigneti di norma sopra i 250 metri: l'altitudine conserva l'acidità che serve a una base spumante.","Pinot nero e Chardonnay sono la coppia classica della Champagne: il primo dà struttura, il secondo finezza e freschezza."],
 "docg-asti":["Colline di Langhe, Monferrato e Astigiano, con marne calcaree adatte al Moscato bianco.","Il Moscato bianco è un'uva aromatica: i terpeni danno i profumi di salvia, pesca e fiori d'arancio che si ritrovano nel vino."],
 "docg-barbaresco":["Riva destra del Tanaro, a nord-est di Alba. Rispetto al Barolo i vigneti sono in media più bassi e un po' più caldi.","Nebbiolo in purezza come il Barolo, ma con un affinamento obbligatorio più breve: 26 mesi contro 38."],

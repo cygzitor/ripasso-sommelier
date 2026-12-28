@@ -59,7 +59,8 @@ test("i mazzi nuovi sono spenti per chi aggiorna e non toccano le altre scelte",
 test("note, produttori e premi appartengono a schede esistenti e restano fuori dalle carte", () => {
   const ids = new Set(schede.map(s => s.id));
   for (const id of [...Object.keys(note), ...Object.keys(produttori), ...Object.keys(avvisi), ...Object.keys(premi)]) assert.ok(ids.has(id), id);
-  for (const s of schede.filter(s => s.deck === "doc")) assert.equal(note[s.id]?.length, 2, s.id);
+  for (const s of schede) assert.equal(note[s.id]?.length, 2, s.id);
+  for (const c of carte) { const a = approfondimento(c); assert.ok(a.testi.length || a.termini.length, c.id); }
   for (const id of ids) if (id.startsWith("docg-")) assert.ok(produttori[id], `${id} senza produttori`);
   for (const p of Object.values(produttori)) assert.ok(p.length && p.every(Boolean));
   for (const p of Object.values(premi).flat()) assert.ok(p.length === 2 && p.every(Boolean), p);

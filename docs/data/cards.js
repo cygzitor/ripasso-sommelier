@@ -42,7 +42,7 @@ export function approfondimento(carta) {
   const s = schede.find(x => x.id === carta.scheda), tipo = carta.id.split(":")[1];
   if (!s) return { testi: [noteCarte[carta.id]].filter(Boolean), termini: [], altro: [] };
   const [zona, vino] = note[s.id] ?? [];
-  const testi = { zona: [zona], vitigni: [vino], tipi: [], affinamento: [vino] }[tipo] ?? [noteCarte[carta.id] ?? (zona && `${zona} ${vino}`)];
+  const testi = { zona: s.liberi ? [zona, vino] : [zona], vitigni: [vino], tipi: [], affinamento: [vino] }[tipo] ?? [noteCarte[carta.id] ?? (zona && `${zona} ${vino}`)];
   const termini = tipo === "tipi" || tipo === "affinamento" ? glossario.filter(([re]) => re.test(carta.a)).map(([, n, d]) => [n, d]) : [];
   if (tipo === "tipi" && !termini.length) testi.push(vino);
   const altro = [["zona", "Zona", `${s.gruppo}: ${s.zona}`], ["vitigni", "Vitigni", s.vitigni], ["tipi", "Versioni", s.tipologie], ["affinamento", "Affinamento minimo", s.affinamento]]
