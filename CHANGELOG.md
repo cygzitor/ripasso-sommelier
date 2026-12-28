@@ -4,6 +4,8 @@ Il numero è quello di `VERSIONE` in `docs/sw.js`. Ogni titolo rimanda al commit
 
 ## v13 (2026-12-28)
 
+Commit [`24af7db`](https://github.com/cygzitor/ripasso-sommelier/tree/24af7db)
+
 Produttori delle IGT e delle schede europee: cercati tutti i nomi, tolti quelli dubbi. Carte, id e progressi invariati.
 
 - **Tolti, IGT**: Panevino (Isola dei Nuraghi), Tenuta di Valgiano (Costa Toscana, che resta senza elenco), Dal Forno Romano (Verona).
