@@ -1,6 +1,7 @@
 import { carte, schede, DECKS, approfondimento } from "./data/cards.js";
 import { review, isDue, level, streak, dayKey, addDays } from "./srs.js";
 import { note } from "./data/note.js";
+import { tonoDi } from "./data/toni.js";
 import { load, save, normalize } from "./store.js";
 
 let state = load();
@@ -31,6 +32,12 @@ function mescola(a) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
+
+const fascia = id => `<div class="toni" aria-hidden="true">${[...tonoDi(id)].map(t => `<i class="t-${t}"></i>`).join("")}</div>`;
+/** Calice pieno in proporzione a "livello" (0–1). */
+const calice = livello => `<svg class="calice" viewBox="0 0 120 200" aria-hidden="true"><clipPath id="coppa"><path d="M27 12C18 60 24 98 60 100C96 98 102 60 93 12Z"/></clipPath>
+  <g clip-path="url(#coppa)"><path class="vino" style="--l:${Math.min(1, Math.max(0, livello)).toFixed(3)}" d="M0 22Q30 16 60 22T120 22V210H0Z"/></g>
+  <path class="linea" d="M27 12C18 60 24 98 60 100C96 98 102 60 93 12ZM60 100V184M34 188Q60 180 86 188"/></svg>`;
 
 const TEMI = { "": "Tutte le domande", zona: "Zona", vitigni: "Vitigni", tipi: "Versioni e tipo di vino", affinamento: "Affinamento", extra: "Domande extra" };
 const STATI = { "": "Qualsiasi stato", scadute: "Da ripassare oggi", nuove: "Mai studiate", corso: "In apprendimento", solide: "Consolidate", deboli: "Dimenticate spesso" };
@@ -71,11 +78,11 @@ const viste = {
     const { scadute, nuove } = programma(), tot = scadute.length + nuove.length;
     const serie = streak(state.log, dayKey()), fatto = state.log[dayKey()];
     const prossima = attive().map(c => state.cards[c.id]?.due).filter(Boolean).sort()[0];
-    app.innerHTML = `<h1>Ripasso di oggi</h1>
-    <section class="panel">${tot ? `
-      <div class="duo"><div><div class="big">${scadute.length}</div>da ripassare</div><div><div class="big">${nuove.length}</div>nuove</div></div>
-      <button class="primary" id="via">Inizia il ripasso</button>` : `
-      <p><b>Per oggi hai finito.</b></p><p class="mute">${prossima ? `Prossimo ripasso: ${dataIt(prossima)}.` : "Attiva un argomento qui sotto o aumenta le carte nuove al giorno nelle impostazioni."}</p>`}
+    const quota = tot ? (fatto?.n ?? 0) / ((fatto?.n ?? 0) + tot) : fatto ? 1 : 0;
+    app.innerHTML = `<section class="hero"><div><h1>Ripasso di oggi</h1>${tot ? `
+      <div class="duo"><div><div class="big">${scadute.length}</div>da ripassare</div><div><div class="big">${nuove.length}</div>nuove</div></div>` : `
+      <p><b>Per oggi hai finito.</b></p><p class="mute">${prossima ? `Prossimo ripasso: ${dataIt(prossima)}.` : "Attiva un argomento qui sotto o aumenta le carte nuove al giorno nelle impostazioni."}</p>`}</div>
+      ${calice(quota)}${tot ? `<button class="primary" id="via">Inizia il ripasso</button>` : ""}
     </section>
     <p class="mute" style="margin-top:14px">${fatto ? `Oggi: ${conta(fatto.n, "risposta", "risposte")}. ` : ""}${serie ? `Studi da ${conta(serie, "giorno", "giorni")} di fila.` : ""}</p>
     <h2>Argomenti</h2>
@@ -88,7 +95,7 @@ const viste = {
     if (!sessione) { location.replace("#oggi"); return; }
     const s = sessione, c = s.coda[0];
     if (!c) {
-      app.innerHTML = `<h1>Sessione conclusa</h1><section class="panel"><p>${conta(s.totale, "carta completata", "carte completate")}, ${s.ok} ricordate al primo colpo.</p><button class="primary" id="fine">${s.libera ? "Torna indietro" : "Torna a oggi"}</button></section>`;
+      app.innerHTML = `<section class="panel fine">${calice(s.ok / s.totale)}<h1>Sessione conclusa</h1><p>${conta(s.totale, "carta completata", "carte completate")}, ${s.ok} ricordate al primo colpo.</p><button class="primary" id="fine">${s.libera ? "Torna indietro" : "Torna a oggi"}</button></section>`;
       document.getElementById("fine").onclick = esci; return;
     }
     const oggi = dayKey(), st = state.cards[c.id], fissa = s.libera && st && !isDue(st, oggi);
@@ -98,8 +105,9 @@ const viste = {
       return conta(review(st, g, oggi).interval, "giorno", "giorni");
     };
     app.innerHTML = `<div class="study"><div class="top"><span class="mute">${s.coda.length === 1 ? "Ultima carta" : `${s.coda.length} carte rimaste`}</span><button id="esci">Interrompi</button></div>
-      <section class="panel flash"><span class="mute">${esc(c.tema)}</span>
-      ${c.titolo ? `<h1>${esc(c.titolo)}</h1><p class="q">${esc(c.q)}</p>` : `<h1 style="font-size:1.4rem">${esc(c.q)}</h1>`}
+      <div class="passo" aria-hidden="true"><i style="width:${(100 * (1 - s.coda.length / s.totale)).toFixed(1)}%"></i></div>
+      <section class="panel flash ${s.anima ?? "entra"}">${s.girata && c.scheda ? fascia(c.scheda) : ""}<span class="tema">${esc(c.tema)}</span>
+      ${c.titolo ? `<h1>${esc(c.titolo)}</h1><p class="q">${esc(c.q)}</p>` : `<h1 class="domanda">${esc(c.q)}</h1>`}
       ${c.aiuto && !s.girata ? `<p class="mute">${esc(c.aiuto)}</p>` : ""}
       ${s.girata ? `<div class="answer" tabindex="-1">${esc(c.a)}</div>
         <button id="focus" aria-expanded="${!!s.focus}" aria-controls="dettagli">${s.focus ? "Chiudi" : "Approfondisci"}</button>
@@ -107,10 +115,10 @@ const viste = {
       ${s.girata ? `<div class="grades">${[["no", "Non la so"], ["difficile", "Difficile"], ["bene", "Bene"], ["facile", "Facile"]].map(([g, t]) => `<button data-g="${g}">${t}<small>${quando(g)}</small></button>`).join("")}</div>` : `<button class="primary" id="gira">Mostra la risposta</button>`}</div>`;
     document.getElementById("esci").onclick = esci;
     const gira = document.getElementById("gira");
-    if (gira) { gira.onclick = () => { s.girata = true; viste.studio(); }; gira.focus({ preventScroll: true }); }
+    if (gira) { gira.onclick = () => { s.girata = true; s.anima = "volta"; viste.studio(); }; gira.focus({ preventScroll: true }); }
     else {
       const f = document.getElementById("focus");
-      f.onclick = () => { s.focus = !s.focus; viste.studio(); document.getElementById("focus").focus({ preventScroll: true }); if (s.focus) document.getElementById("focus").scrollIntoView({ block: "start" }); };
+      f.onclick = () => { s.focus = !s.focus; s.anima = ""; viste.studio(); document.getElementById("focus").focus({ preventScroll: true }); if (s.focus) document.getElementById("focus").scrollIntoView({ block: "start" }); };
       app.querySelector(".answer").focus({ preventScroll: true });
     }
     app.querySelectorAll("[data-g]").forEach(b => b.onclick = () => rispondi(b.dataset.g));
@@ -150,7 +158,7 @@ const viste = {
       visibili = voci.filter(v => (!filtro.deck || v.deck === filtro.deck) && (!filtro.gruppo || v.gruppi.includes(filtro.gruppo)) && v.testo.includes(t) && carteFiltrate(v).length);
       el("trovate").textContent = conta(visibili.length, "risultato", "risultati");
       el("lista").innerHTML = visibili.map(v => `<div class="voce"><input type="checkbox" id="s-${v.id}" value="${v.id}" aria-label="Seleziona ${esc(v.nome)}" ${scelte.has(v.id) ? "checked" : ""}>${v.scheda
-        ? `<a class="row" href="#scheda/${v.id}"><span>${esc(v.nome)}</span><span>${esc(v.gruppi.length > 1 ? "Veneto/FVG" : v.gruppi[0])}</span></a>`
+        ? `<span class="toni goccia" aria-hidden="true">${[...tonoDi(v.id)].map(x => `<i class="t-${x}"></i>`).join("")}</span><a class="row" href="#scheda/${v.id}"><span>${esc(v.nome)}</span><span>${esc(v.gruppi.length > 1 ? "Veneto/FVG" : v.gruppi[0])}</span></a>`
         : `<label class="row" for="s-${v.id}"><span>${esc(v.nome)}</span></label>`}</div>`).join("")
         || `<p class="mute">Nessun risultato. Prova a togliere un filtro.</p>`;
       barraAzione();
@@ -169,8 +177,8 @@ const viste = {
     if (!s) { location.replace("#schede"); return; }
     const cs = carte.filter(c => c.scheda === id);
     const voci = [[s.deck === "docg" ? "Regione" : "Paese", s.gruppo], ["Zona", s.zona], ["Vitigni", s.vitigni], ["Tipologie", s.tipologie], ["Affinamento minimo", s.affinamento], ...s.extra].filter(v => v[1]);
-    app.innerHTML = `<p><a class="btn" style="display:inline-block;text-decoration:none" href="#schede">Tutte le schede</a></p><h1>${esc(s.nome)}</h1>
-      <dl>${voci.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl><h2>Da sapere</h2>${note[id].map(t => `<p>${esc(t)}</p>`).join("")}${barra(cs)}
+    app.innerHTML = `<p><a class="btn" style="display:inline-block;text-decoration:none" href="#schede">Tutte le schede</a></p><section class="panel etichetta">${fascia(id)}<h1>${esc(s.nome)}</h1>
+      <dl>${voci.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></section><h2>Da sapere</h2>${note[id].map(t => `<p>${esc(t)}</p>`).join("")}${barra(cs)}
       <button class="primary" id="libera">Ripassa questa scheda</button>
       <h2><label for="nota">I miei appunti</label></h2><textarea id="nota" rows="5" placeholder="Produttori, annate, assaggi, correzioni">${esc(state.notes[id] ?? "")}</textarea>`;
     document.getElementById("libera").onclick = () => inizia(mescola(cs), true);
@@ -187,7 +195,7 @@ const viste = {
     app.innerHTML = `<h1>Progressi</h1><section class="panel">${barra(carte)}
       <div class="row"><span>Consolidate</span><span>${n[2]}</span></div><div class="row"><span>In apprendimento</span><span>${n[1]}</span></div><div class="row" style="border:0"><span>Da iniziare</span><span>${n[0]}</span></div></section>
       <p class="mute" style="margin-top:12px">Una carta è consolidata quando torna dopo almeno 21 giorni.${tot ? ` Negli ultimi 30 giorni hai ricordato il ${Math.round(100 * ok / tot)}% delle risposte (${tot}).` : ""}</p>
-      <h2>Ripassi dei prossimi 7 giorni</h2><div class="week">${sett.map(([g, x]) => `<div><small class="mute">${new Date(g + "T12:00").toLocaleDateString("it", { weekday: "short" })}</small><b>${x}</b></div>`).join("")}</div>
+      <h2>Ripassi dei prossimi 7 giorni</h2><div class="week">${sett.map(([g, x]) => `<div><b>${x}</b><i style="height:${Math.round(72 * x / Math.max(1, ...sett.map(v => v[1])))}px"></i><small class="mute">${new Date(g + "T12:00").toLocaleDateString("it", { weekday: "short" })}</small></div>`).join("")}</div>
       ${deboli.length ? `<h2>Carte che dimentichi spesso</h2><button id="deboli" class="primary">Ripassa ${conta(deboli.length, "carta difficile", "carte difficili")}</button>` : ""}
       <h2>Per regione e Paese</h2>${gruppi.map(g => { const cs = carte.filter(c => c.gruppo === g); return `<div class="row" style="border:0;min-height:0;padding:0"><span>${esc(g)}</span><span>${cs.filter(c => state.cards[c.id]).length} studiate su ${cs.length}</span></div>${barra(cs)}`; }).join("")}`;
     document.getElementById("deboli")?.addEventListener("click", () => inizia(mescola(deboli), true));
@@ -235,7 +243,7 @@ function rispondi(g) {
   s.sbagliate ??= new Set();
   if (g === "no") { s.sbagliate.add(c.id); s.coda.splice(Math.min(5, s.coda.length), 0, c); }
   else if (!s.sbagliate.has(c.id)) s.ok++;
-  s.girata = false; s.focus = false;
+  s.girata = false; s.focus = false; s.anima = "entra";
   salva(); viste.studio(); scrollTo(0, 0);
 }
 function esci() { const da = sessione?.da ?? "#oggi"; sessione = null; location.hash = da; }

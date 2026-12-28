@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { review, streak, addDays, isDue } from "../docs/srs.js";
 import { note, noteCarte } from "../docs/data/note.js";
+import { toni } from "../docs/data/toni.js";
 import { normalize } from "../docs/store.js";
 import { carte, schede, approfondimento } from "../docs/data/cards.js";
 
@@ -42,8 +43,12 @@ test("le note si riferiscono a carte esistenti", () => {
   for (const id in noteCarte) assert.ok(ids.has(id), id);
   for (const id in note) assert.ok(s.has(id), id);
 });
+test("i colori si riferiscono a schede esistenti", () => {
+  const s = new Set(schede.map(x => x.id));
+  for (const id in toni) { assert.ok(s.has(id), id); assert.match(toni[id], /^[rkbsa]+$/); }
+});
 test("il service worker salva tutti i file dell'app", () => {
   const sw = readFileSync("docs/sw.js", "utf8");
   for (const f of readdirSync("docs", { recursive: true }))
-    if (/\.(js|css|html|png|webmanifest)$/.test(f) && f !== "sw.js") assert.ok(sw.includes(`"${f}"`), f);
+    if (/\.(js|css|html|png|webmanifest|woff2)$/.test(f) && f !== "sw.js") assert.ok(sw.includes(`"${f}"`), f);
 });
