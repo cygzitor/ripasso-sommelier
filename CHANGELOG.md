@@ -4,6 +4,8 @@ Il numero è quello di `VERSIONE` in `docs/sw.js`. Ogni titolo rimanda al commit
 
 ## v10 (2026-12-28)
 
+Commit [`a1f35a0`](https://github.com/cygzitor/ripasso-sommelier/tree/a1f35a0)
+
 Produttori delle DOC, primo gruppo: controllati i casi più dubbi. Carte, id e progressi invariati.
 
 - **Tolti**, perché quel vino esce con un'altra denominazione o non ci sono riscontri: Masi e Allegrini (Valpolicella Ripasso); Cataldi Madonna e Tiberio (Abruzzo: i loro Pecorino sono IGT); Fattoria Mancini (Bianchello del Metauro); La Stoppa (Gutturnio); Grotta del Sole (Penisola Sorrentina: attività finita nel 2014); Vigneti Massa (Monferrato); Giuseppe Mascarello (Nebbiolo d'Alba); Argiolas, Pala e Dolianova (Cagliari); Gulfi (Vittoria); Petra, Gualdo del Re e Tua Rita (Val di Cornia, che resta senza elenco).
