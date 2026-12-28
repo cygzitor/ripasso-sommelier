@@ -4,6 +4,8 @@ Il numero è quello di `VERSIONE` in `docs/sw.js`. Ogni titolo rimanda al commit
 
 ## v8 (2026-12-28)
 
+Commit [`0fbd1e3`](https://github.com/cygzitor/ripasso-sommelier/tree/0fbd1e3)
+
 Controllati i produttori delle 79 DOCG. Carte, id e progressi invariati.
 
 - **Tolti**, perché per quel vino risultano fuori dalla DOCG o senza riscontri: Pieropan, Gini, Ca' Rugate, Suavia e Fattori (Soave Superiore); Damiano Ciolli (Cesanese del Piglio: è a Olevano Romano); Tua Rita (Suvereto); Petra e Gualdo del Re (Val di Cornia Rosso); Zenato e Le Fraghe (Bardolino Superiore); Loredan Gasparini e Serafini & Vidotto (Montello Rosso); Umberto Cesari (Pignoletto); Felline (Primitivo Dolce Naturale); Cantine del Notaio e D'Angelo (Vulture Superiore); Principe Pallavicini (Cannellino); Masciarelli (Colline Teramane e Casauria); Guardiani Farchione (Casauria); Cantina Tollo (Tullum); Contratto (Canelli).
