@@ -41,6 +41,8 @@ const calice = livello => `<svg class="calice" viewBox="0 0 120 200" aria-hidden
 
 const TEMI = { "": "Tutte le domande", zona: "Zona", vitigni: "Vitigni", tipi: "Versioni e tipo di vino", affinamento: "Affinamento", extra: "Domande extra" };
 const STATI = { "": "Qualsiasi stato", scadute: "Da ripassare oggi", nuove: "Mai studiate", corso: "In apprendimento", solide: "Consolidate", deboli: "Dimenticate spesso" };
+const BREVI = { "Friuli-Venezia Giulia": "FVG", "Trentino-Alto Adige": "TAA" };
+const breve = g => g.length > 1 ? g.map(x => BREVI[x] ?? x).join("/") : g[0];
 const voci = [
   ...schede.map(s => ({ id: s.id, scheda: true, deck: s.deck, nome: s.nome, gruppi: s.gruppo.split(" / "), testo: piega(`${s.nome} ${s.gruppo} ${s.zona} ${s.vitigni}`), carte: carte.filter(c => c.scheda === s.id) })),
   ...carte.filter(c => !c.scheda).map(c => ({ id: c.id, scheda: false, deck: c.deck, nome: c.q, gruppi: [], testo: piega(`${c.q} ${c.a}`), carte: [c] })),
@@ -85,7 +87,7 @@ const viste = {
       ${calice(quota)}${tot ? `<button class="primary" id="via">Inizia il ripasso</button>` : ""}
     </section>
     <p class="mute" style="margin-top:14px">${fatto ? `Oggi: ${conta(fatto.n, "risposta", "risposte")}. ` : ""}${serie ? `Studi da ${conta(serie, "giorno", "giorni")} di fila.` : ""}</p>
-    <h2>Argomenti</h2>
+    <h2>Argomenti</h2><p class="mute">Il ripasso di oggi usa solo gli argomenti accesi.</p>
     ${Object.entries(DECKS).map(([d, nome]) => `<label class="row" style="border:0;padding-bottom:0"><span>${nome}</span><input type="checkbox" data-deck="${d}" ${state.settings.decks[d] ? "checked" : ""}></label>${barra(carte.filter(c => c.deck === d))}`).join("")}`;
     document.getElementById("via")?.addEventListener("click", () => inizia([...mescola(scadute), ...nuove]));
     app.querySelectorAll("[data-deck]").forEach(i => i.onchange = () => { state.settings.decks[i.dataset.deck] = i.checked; salva(); viste.oggi(); });
@@ -137,8 +139,8 @@ const viste = {
     const el = id => document.getElementById(id);
     let visibili = [], coda = [];
     const gruppi = () => {
-      const g = [...new Set(voci.filter(v => !filtro.deck || v.deck === filtro.deck).flatMap(v => v.gruppi))];
-      el("gruppo").innerHTML = opz({ "": filtro.deck === "docg" ? "Tutte le regioni" : filtro.deck === "europa" ? "Tutti i Paesi" : "Tutte le regioni e i Paesi", ...Object.fromEntries(g.map(x => [x, x])) }, filtro.gruppo);
+      const g = [...new Set(voci.filter(v => !filtro.deck || v.deck === filtro.deck).flatMap(v => v.gruppi))].sort((a, b) => a.localeCompare(b, "it"));
+      el("gruppo").innerHTML = opz({ "": !filtro.deck ? "Tutte le regioni e i Paesi" : filtro.deck === "europa" ? "Tutti i Paesi" : "Tutte le regioni", ...Object.fromEntries(g.map(x => [x, x])) }, filtro.gruppo);
       el("gruppo").hidden = filtro.deck === "teoria";
     };
     const barraAzione = () => {
@@ -158,7 +160,7 @@ const viste = {
       visibili = voci.filter(v => (!filtro.deck || v.deck === filtro.deck) && (!filtro.gruppo || v.gruppi.includes(filtro.gruppo)) && v.testo.includes(t) && carteFiltrate(v).length);
       el("trovate").textContent = conta(visibili.length, "risultato", "risultati");
       el("lista").innerHTML = visibili.map(v => `<div class="voce"><input type="checkbox" id="s-${v.id}" value="${v.id}" aria-label="Seleziona ${esc(v.nome)}" ${scelte.has(v.id) ? "checked" : ""}>${v.scheda
-        ? `<span class="toni goccia" aria-hidden="true">${[...tonoDi(v.id)].map(x => `<i class="t-${x}"></i>`).join("")}</span><a class="row" href="#scheda/${v.id}"><span>${esc(v.nome)}</span><span>${esc(v.gruppi.length > 1 ? "Veneto/FVG" : v.gruppi[0])}</span></a>`
+        ? `<span class="toni goccia" aria-hidden="true">${[...tonoDi(v.id)].map(x => `<i class="t-${x}"></i>`).join("")}</span><a class="row" href="#scheda/${v.id}"><span>${esc(v.nome)}</span><span>${esc(breve(v.gruppi))}</span></a>`
         : `<label class="row" for="s-${v.id}"><span>${esc(v.nome)}</span></label>`}</div>`).join("")
         || `<p class="mute">Nessun risultato. Prova a togliere un filtro.</p>`;
       barraAzione();
@@ -176,9 +178,9 @@ const viste = {
     const s = perId.get(id);
     if (!s) { location.replace("#schede"); return; }
     const cs = carte.filter(c => c.scheda === id);
-    const voci = [[s.deck === "docg" ? "Regione" : "Paese", s.gruppo], ["Zona", s.zona], ["Vitigni", s.vitigni], ["Tipologie", s.tipologie], ["Affinamento minimo", s.affinamento], ...s.extra].filter(v => v[1]);
+    const voci = [[s.deck === "europa" ? "Paese" : "Regione", s.gruppo], ["Zona", s.zona], ["Vitigni", s.vitigni], ["Tipologie", s.tipologie], ["Affinamento minimo", s.affinamento], ...s.extra].filter(v => v[1]);
     app.innerHTML = `<p><a class="btn" style="display:inline-block;text-decoration:none" href="#schede">Tutte le schede</a></p><section class="panel etichetta">${fascia(id)}<h1>${esc(s.nome)}</h1>
-      <dl>${voci.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></section><h2>Da sapere</h2>${note[id].map(t => `<p>${esc(t)}</p>`).join("")}${barra(cs)}
+      <dl>${voci.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></section>${note[id] ? `<h2>Da sapere</h2>${note[id].map(t => `<p>${esc(t)}</p>`).join("")}` : ""}${barra(cs)}
       <button class="primary" id="libera">Ripassa questa scheda</button>
       <h2><label for="nota">I miei appunti</label></h2><textarea id="nota" rows="5" placeholder="Produttori, annate, assaggi, correzioni">${esc(state.notes[id] ?? "")}</textarea>`;
     document.getElementById("libera").onclick = () => inizia(mescola(cs), true);
@@ -191,13 +193,13 @@ const viste = {
     const validi = new Set(attive().map(c => c.id));
     const sett = Array.from({ length: 7 }, (_, i) => { const g = addDays(oggi, i); return [g, Object.entries(state.cards).filter(([id, s]) => validi.has(id) && (i ? s.due === g : s.due <= g)).length]; });
     const deboli = carte.filter(c => (state.cards[c.id]?.lapses ?? 0) >= 2).sort((a, b) => state.cards[b.id].lapses - state.cards[a.id].lapses).slice(0, 30);
-    const gruppi = [...new Set(carte.map(c => c.gruppo))];
+    const gruppi = [...new Set(carte.flatMap(c => c.gruppo.split(" / ")))];
     app.innerHTML = `<h1>Progressi</h1><section class="panel">${barra(carte)}
       <div class="row"><span>Consolidate</span><span>${n[2]}</span></div><div class="row"><span>In apprendimento</span><span>${n[1]}</span></div><div class="row" style="border:0"><span>Da iniziare</span><span>${n[0]}</span></div></section>
       <p class="mute" style="margin-top:12px">Una carta è consolidata quando torna dopo almeno 21 giorni.${tot ? ` Negli ultimi 30 giorni hai ricordato il ${Math.round(100 * ok / tot)}% delle risposte (${tot}).` : ""}</p>
       <h2>Ripassi dei prossimi 7 giorni</h2><div class="week">${sett.map(([g, x]) => `<div><b>${x}</b><i style="height:${Math.round(72 * x / Math.max(1, ...sett.map(v => v[1])))}px"></i><small class="mute">${new Date(g + "T12:00").toLocaleDateString("it", { weekday: "short" })}</small></div>`).join("")}</div>
       ${deboli.length ? `<h2>Carte che dimentichi spesso</h2><button id="deboli" class="primary">Ripassa ${conta(deboli.length, "carta difficile", "carte difficili")}</button>` : ""}
-      <h2>Per regione e Paese</h2>${gruppi.map(g => { const cs = carte.filter(c => c.gruppo === g); return `<div class="row" style="border:0;min-height:0;padding:0"><span>${esc(g)}</span><span>${cs.filter(c => state.cards[c.id]).length} studiate su ${cs.length}</span></div>${barra(cs)}`; }).join("")}`;
+      <h2>Per regione e Paese</h2>${gruppi.map(g => { const cs = carte.filter(c => c.gruppo.split(" / ").includes(g)); return `<div class="row" style="border:0;min-height:0;padding:0"><span>${esc(g)}</span><span>${cs.filter(c => state.cards[c.id]).length} studiate su ${cs.length}</span></div>${barra(cs)}`; }).join("")}`;
     document.getElementById("deboli")?.addEventListener("click", () => inizia(mescola(deboli), true));
   },
 
@@ -206,7 +208,7 @@ const viste = {
       <h2>Backup</h2><p class="mute">I progressi stanno solo su questo telefono. Esportali ogni tanto, e sempre prima di cambiare telefono.</p>
       <div class="stack"><button id="esporta">Esporta i progressi</button><button id="importa">Importa un backup</button><input type="file" id="file" accept=".json,application/json" hidden></div>
       <h2>Uso offline</h2><p id="offline" class="mute">Verifica in corso…</p>
-      <h2>Contenuti</h2><p class="mute">${schede.length} schede e ${carte.length} carte. Vitigni e affinamenti delle DOCG sono controllati sui disciplinari MASAF pubblicati a dicembre 2026. Le schede europee, le domande extra e i testi di Approfondisci non hanno avuto lo stesso controllo: verificale sui tuoi testi.</p>`;
+      <h2>Contenuti</h2><p class="mute">${schede.length} schede e ${carte.length} carte. Vitigni e affinamenti delle DOCG, DOC e IGT vengono dai disciplinari MASAF consultati a dicembre 2026. Le schede DOC e IGT sono riassunti: per le quote complete e i singoli comuni vale il disciplinare. Le schede europee, le domande extra e i testi di Approfondisci non hanno avuto lo stesso controllo: verificale sui tuoi testi.</p>`;
     document.getElementById("nuove").onchange = e => { state.settings.newPerDay = Math.min(200, Math.max(0, Math.round(+e.target.value) || 0)); e.target.value = state.settings.newPerDay; if (salva()) avvisa("Salvato"); };
     document.getElementById("esporta").onclick = esporta;
     const file = document.getElementById("file");

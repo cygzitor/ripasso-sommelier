@@ -1,5 +1,5 @@
 const KEY = "ripasso-sommelier";
-const vuoto = () => ({ v: 1, cards: {}, log: {}, notes: {}, settings: { newPerDay: 15, decks: { docg: true, europa: true, teoria: true } } });
+const vuoto = () => ({ v: 1, cards: {}, log: {}, notes: {}, settings: { newPerDay: 15, decks: { docg: true, doc: false, igt: false, europa: true, teoria: true } } });
 const isObj = x => !!x && typeof x === "object" && !Array.isArray(x);
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 

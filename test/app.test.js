@@ -34,9 +34,12 @@ test("dati completi e id univoci", () => {
   assert.equal(new Set(carte.map(c => c.id)).size, carte.length);
   for (const c of carte) assert.ok(c.q && c.a, c.id);
   assert.equal(schede.filter(s => s.deck === "docg").length, 79);
+  assert.equal(schede.filter(s => s.deck === "doc").length, 332);
+  assert.equal(schede.filter(s => s.deck === "igt").length, 111);
+  for (const s of schede) assert.ok(carte.some(c => c.scheda === s.id), s.id);
 });
 test("ogni carta ha un approfondimento", () => {
-  for (const c of carte) { const f = approfondimento(c); assert.ok(f.testi.length || f.termini.length, c.id); assert.ok(f.testi.every(Boolean), c.id); }
+  for (const c of carte) { const f = approfondimento(c); assert.ok(f.testi.length || f.termini.length || f.altro.length, c.id); assert.ok(f.testi.every(Boolean), c.id); }
 });
 test("le note si riferiscono a carte esistenti", () => {
   const ids = new Set(carte.map(c => c.id)), s = new Set(schede.map(x => x.id));
@@ -46,6 +49,17 @@ test("le note si riferiscono a carte esistenti", () => {
 test("i colori si riferiscono a schede esistenti", () => {
   const s = new Set(schede.map(x => x.id));
   for (const id in toni) { assert.ok(s.has(id), id); assert.match(toni[id], /^[rkbsa]+$/); }
+});
+test("i mazzi nuovi sono spenti per chi aggiorna e non toccano le altre scelte", () => {
+  const { decks } = normalize({ v: 1, cards: {}, settings: { decks: { docg: true, europa: false, teoria: true } } }).settings;
+  assert.deepEqual(decks, { docg: true, doc: false, igt: false, europa: false, teoria: true });
+});
+test("DOC e IGT hanno regioni e colori validi", () => {
+  const regioni = new Set(schede.filter(s => s.deck === "docg").flatMap(s => s.gruppo.split(" / ")).concat("Liguria", "Molise", "Trentino-Alto Adige", "Valle d'Aosta"));
+  for (const s of schede.filter(s => s.colori)) {
+    assert.ok(s.gruppo.split(" / ").every(g => regioni.has(g)), s.id);
+    assert.match(s.colori, /^[rkbsa]+$/);
+  }
 });
 test("il service worker salva tutti i file dell'app", () => {
   const sw = readFileSync("docs/sw.js", "utf8");
