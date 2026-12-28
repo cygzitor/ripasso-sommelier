@@ -1,8 +1,10 @@
 # Registro delle versioni
 
-Il numero è quello di `VERSIONE` in `docs/sw.js`. Ogni versione ha un tag Git con lo stesso nome (`v1`, `v2`, …) e la più recente è in alto. Le modifiche che non toccano l'app, come questo file, non cambiano versione.
+Il numero è quello di `VERSIONE` in `docs/sw.js`. Ogni titolo rimanda al commit esatto di quella versione; la più recente è in alto. Le modifiche che non toccano l'app, come questo file, non cambiano versione.
 
 ## v7 (2026-12-28)
+
+Commit [`8d11fb1`](https://github.com/cygzitor/ripasso-sommelier/tree/8d11fb1)
 
 Schede europee confrontate con le fonti ufficiali: 52 vini e 64 risposte corretti. Id delle carte e progressi invariati.
 
@@ -15,6 +17,8 @@ Fonti: [registro UE eAmbrosia](https://ec.europa.eu/geographical-indications-reg
 
 ## v6 (2026-12-28)
 
+Commit [`6dc3443`](https://github.com/cygzitor/ripasso-sommelier/tree/6dc3443)
+
 - Commenti di Approfondisci per le DOC.
 - Sezione con i produttori di riferimento, fuori dal ripasso.
 - Tre Bicchieri 2027 del Gambero Rosso e filtro dei vini premiati.
@@ -23,23 +27,33 @@ Fonti: [elenco di vinodabere.it](https://vinodabere.it/elenco-completo-dei-tre-b
 
 ## v5 (2026-12-28)
 
+Commit [`db577f3`](https://github.com/cygzitor/ripasso-sommelier/tree/db577f3)
+
 - Aggiunte 332 DOC e 111 IGT italiane, in forma riassunta.
 
 Fonti: [disciplinari MASAF](https://www.masaf.gov.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/4625).
 
 ## v4 (2026-12-28)
 
+Commit [`754ec6d`](https://github.com/cygzitor/ripasso-sommelier/tree/754ec6d)
+
 - Nuova grafica: stile da etichetta, calice che si riempie, colori del vino.
 
 ## v3 (2026-12-28)
+
+Commit [`87b7903`](https://github.com/cygzitor/ripasso-sommelier/tree/87b7903)
 
 - Filtri delle schede e ripasso delle sole carte selezionate.
 
 ## v2 (2026-12-28)
 
+Commit [`0f00ef2`](https://github.com/cygzitor/ripasso-sommelier/tree/0f00ef2)
+
 - Domande più chiare sul tipo di vino e pulsante Approfondisci.
 
 ## v1 (2026-12-28)
+
+Commit [`6cf481f`](https://github.com/cygzitor/ripasso-sommelier/tree/6cf481f)
 
 - Prima versione: DOCG italiane e denominazioni europee, ripasso a intervalli, uso senza connessione.
 - Subito dopo, con lo stesso numero di versione: DOCG corrette sui disciplinari MASAF e aggiunta del Cirò Classico.

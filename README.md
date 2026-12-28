@@ -24,7 +24,7 @@ Studia sempre dall'icona installata: su iPhone Safari e l'app installata tengono
 
 Vitigni e affinamenti delle 79 DOCG, 332 DOC e 111 IGT vengono dai [disciplinari MASAF](https://www.masaf.gov.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/4625), consultati a dicembre 2026. DOC e IGT sono riassunte e, al primo avvio, spente nel ripasso quotidiano: si accendono in Oggi. Le schede mostrano anche, fuori dal ripasso, una scelta redazionale di produttori e i Tre Bicchieri 2027 del Gambero Rosso, presi dall'elenco pubblicato da [vinodabere.it](https://vinodabere.it/elenco-completo-dei-tre-bicchieri-2027-di-tutta-italia-del-gambero-rosso/). Vitigni, tipi e affinamenti delle schede europee sono confrontati (dicembre 2026) con disciplinari e documenti unici del [registro UE eAmbrosia](https://ec.europa.eu/geographical-indications-register/); la scheda svizzera Lavaux no. Zone, classificazioni storiche, suoli e testi di Approfondisci non hanno avuto un controllo equivalente.
 
-I dati sono in `docs/data/`. Dopo ogni modifica aumenta `VERSIONE` in `docs/sw.js`, altrimenti i telefoni tengono la copia vecchia. Descrivi la versione in [CHANGELOG.md](CHANGELOG.md) e crea il tag corrispondente. Non cambiare gli id né l'ordine delle domande di approfondimento: collegano le carte ai progressi salvati.
+I dati sono in `docs/data/`. Dopo ogni modifica aumenta `VERSIONE` in `docs/sw.js`, altrimenti i telefoni tengono la copia vecchia. Descrivi la versione in [CHANGELOG.md](CHANGELOG.md), con il commit corrispondente. Non cambiare gli id né l'ordine delle domande di approfondimento: collegano le carte ai progressi salvati.
 
 ## Sviluppo
 
