@@ -4,6 +4,8 @@ Il numero è quello di `VERSIONE` in `docs/sw.js`. Ogni titolo rimanda al commit
 
 ## v12 (2026-12-28)
 
+Commit [`c07729c`](https://github.com/cygzitor/ripasso-sommelier/tree/c07729c)
+
 Aggiunta la condivisione dell'app. Carte, id e progressi invariati.
 
 - **Condividi**: in Impostazioni, un pulsante apre il menu di condivisione del telefono; dove non c'è, copia il link.
